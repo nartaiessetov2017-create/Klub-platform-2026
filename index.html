@@ -1325,7 +1325,7 @@
                 const { error } = await sb.from('documents').update(payload).eq('id', currentFbRowId);
                 if (error) { showToast("Сақтау қатесі: " + error.message); return; }
             } else {
-                const { data, error } = await sb.from('documents').insert([payload]).select('id,title,category,doc_date,content')
+                const { data, error } = await sb.from('documents').insert([payload]).select('id,title,category,doc_date,content');
                 if (error) { showToast("Сақтау қатесі: " + error.message); return; }
                 if (data && data[0]) currentFbRowId = data[0].id;
             }
@@ -1349,7 +1349,7 @@
                 const { error } = await sb.from('documents').update(payload).eq('id', currentFbRowId);
                 if (error) { showToast("Сақтау қатесі: " + error.message); return; }
             } else {
-                const { data, error } = await sb.from('documents').insert([payload]).select();
+                const { data, error } = await sb.from('documents').insert([payload]).select('id,title,category,doc_date,content');
                 if (error) { showToast("Сақтау қатесі: " + error.message); return; }
                 if (data && data[0]) currentFbRowId = data[0].id;
             }
@@ -1404,7 +1404,7 @@
                 const { error } = await sb.from('documents').update(payload).eq('id', ev._supaRowId);
                 if (error) { console.error("Event update қатесі:", error); showToast("Базаға жаңарту қатесі: " + error.message); return false; }
             } else {
-                const { data, error } = await sb.from('documents').insert([payload]).select();
+                const { data, error } = await sb.from('documents').insert([payload]).select('id,title,category,doc_date,content');
                 if (error) { console.error("Event insert қатесі:", error); showToast("Базаға сақтау қатесі: " + error.message); return false; }
                 if (data && data[0]) ev._supaRowId = data[0].id;
             }
@@ -1420,7 +1420,7 @@
                 const { error } = await sb.from('documents').update(payload).eq('id', currentMtbRowId);
                 if (error) { showToast("МТБ сақтау қатесі: " + error.message); return false; }
             } else {
-                const { data, error } = await sb.from('documents').insert([payload]).select();
+                const { data, error } = await sb.from('documents').insert([payload]).select('id,title,category,doc_date,content');
                 if (error) { showToast("МТБ сақтау қатесі: " + error.message); return false; }
                 if (data && data[0]) currentMtbRowId = data[0].id;
             }
@@ -1430,10 +1430,10 @@
         async function syncAllFromSupabase(showNotify = false) {
             if (!sb) return;
             try {
-                const { data, error } = await sb.from('documents')..select('id,title,category,doc_date,content').order('created_at', { ascending: true });
+                const { data, error } = await sb.from('documents').select('id,title,category,doc_date,content').order('created_at', { ascending: true });
                 let rows = data;
                 if (error) {
-                    const fallback = await sb.from('documents')..select('id,title,category,doc_date,content');
+                    const fallback = await sb.from('documents').select('id,title,category,doc_date,content');
                     if (fallback.error) {
                         if (showNotify) showToast("Ортақ базамен байланысу қатесі: " + fallback.error.message);
                         return;
@@ -1594,13 +1594,11 @@
             const items = Array.from(clipboard.items || []);
             const imageFiles = items.filter(it => it.type && it.type.startsWith('image/')).map(it => it.getAsFile()).filter(Boolean);
 
-            // 1. Word-тан мәтін мен сурет бірге көшірілгенде (HTML ішінде суреттер бар болса)
             if (htmlData && /<img\b/i.test(htmlData)) {
                 e.preventDefault();
                 const tempDiv = document.createElement('div');
                 tempDiv.innerHTML = sanitizeRichHtml(htmlData);
 
-                // Word-тан келген file:// немесе жарамсыз сурет көздерін буфердегі нақты суреттермен алмастыру
                 const imgs = Array.from(tempDiv.querySelectorAll('img'));
                 let fileIdx = 0;
                 for (const img of imgs) {
@@ -1620,7 +1618,6 @@
                     img.replaceWith(box);
                 }
 
-                // Егер буферде қосымша сурет файлы қалып қойса, оны да қосу
                 while (fileIdx < imageFiles.length) {
                     const dataUrl = await fileToDataURL(imageFiles[fileIdx]);
                     const box = createResizableImageWrapper(dataUrl, 320);
@@ -1634,7 +1631,6 @@
                 return;
             }
 
-            // 2. Тек сурет файлының өзі көшірілгенде (мысалы, Word ішінен суретті Copy жасағанда)
             if (imageFiles.length > 0) {
                 e.preventDefault();
                 for (const imgFile of imageFiles) {
@@ -1647,7 +1643,6 @@
                 return;
             }
 
-            // 3. Қарапайым мәтін/кесте қойылған соң автоматты бетке бөлуді тексеру
             setTimeout(() => {
                 enhanceEditorImages(editorArea);
                 if (secKey && secKey !== 'mtb') checkAndAutoPaginateEditor(editorArea, secKey);
@@ -1895,13 +1890,11 @@
 
                 while (currentArea && safetyCounter < 25) {
                     safetyCounter++;
-                    // А4 ішкі биіктігінен асқанын тексеру
                     if (currentArea.scrollHeight <= currentArea.clientHeight + 2) {
                         currentArea = currentArea.closest('.word-page-wrapper')?.nextElementSibling?.querySelector('.rich-editor-area');
                         continue;
                     }
 
-                    // Егер парақта тек бір ғана текст түйіні болса, оны жолдарға/блоктарға бөлу
                     if (currentArea.childNodes.length === 1 && currentArea.firstChild.nodeType === Node.TEXT_NODE) {
                         const txt = currentArea.firstChild.textContent || '';
                         const mid = Math.floor(txt.length * 0.75);
@@ -2830,7 +2823,7 @@
             const { data, error } = await sb.from('documents').insert([{
                 title: docTitle, category: 'club_pdf', doc_date: new Date().toISOString().slice(0, 10),
                 content: { clubId: currentClubId, section: currentClubSection || 'plan', docTitle, fileName: file.name, fileUrl: uploaded.publicUrl, storagePath: uploaded.storagePath }
-            }]).select();
+            }]).select('id,title,category,doc_date,content');
             if (error) {
                 console.error("Club PDF insert қатесі:", error);
                 showToast("Базаға сақтау қатесі: " + error.message);
@@ -3058,7 +3051,7 @@
             const { data, error } = await sb.from('documents').insert([{
                 title: docTitle, category: 'paid_pdf', doc_date: new Date().toISOString().slice(0, 10),
                 content: { docTitle, fileName: file.name, orientation: 'landscape', fileUrl: uploaded.publicUrl, storagePath: uploaded.storagePath }
-            }]).select();
+            }]).select('id,title,category,doc_date,content');
             if (error) {
                 console.error("Paid PDF insert қатесі:", error);
                 showToast("Базаға сақтау қатесі: " + error.message);
@@ -3178,7 +3171,7 @@
             const { data, error } = await sb.from('documents').insert([{
                 title: docTitle, category: 'staff_pdf', doc_date: new Date().toISOString().slice(0, 10),
                 content: { staffId: currentStaffId, docTitle, fileName: file.name, fileUrl: uploaded.publicUrl, storagePath: uploaded.storagePath }
-            }]).select();
+            }]).select('id,title,category,doc_date,content');
             if (error) {
                 console.error("Staff PDF insert қатесі:", error);
                 showToast("Базаға сақтау қатесі: " + error.message);
