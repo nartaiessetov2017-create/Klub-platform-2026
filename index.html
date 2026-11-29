@@ -1325,7 +1325,7 @@
                 const { error } = await sb.from('documents').update(payload).eq('id', currentFbRowId);
                 if (error) { showToast("Сақтау қатесі: " + error.message); return; }
             } else {
-                const { data, error } = await sb.from('documents').insert([payload]).select();
+                const { data, error } = await sb.from('documents').insert([payload]).select('id,title,category,doc_date,content')
                 if (error) { showToast("Сақтау қатесі: " + error.message); return; }
                 if (data && data[0]) currentFbRowId = data[0].id;
             }
@@ -1430,10 +1430,10 @@
         async function syncAllFromSupabase(showNotify = false) {
             if (!sb) return;
             try {
-                const { data, error } = await sb.from('documents').select('*').order('created_at', { ascending: true });
+                const { data, error } = await sb.from('documents')..select('id,title,category,doc_date,content').order('created_at', { ascending: true });
                 let rows = data;
                 if (error) {
-                    const fallback = await sb.from('documents').select('*');
+                    const fallback = await sb.from('documents')..select('id,title,category,doc_date,content');
                     if (fallback.error) {
                         if (showNotify) showToast("Ортақ базамен байланысу қатесі: " + fallback.error.message);
                         return;
