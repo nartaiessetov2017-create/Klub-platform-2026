@@ -105,9 +105,10 @@
             cursor: default;
         }
         .rich-doc-display, .rich-editor-area {
+            display: block;
             width: 100%;
-            flex: 1;
-            min-height: 245mm;
+            height: 100%;
+            min-height: 250mm;
             font-family: "Times New Roman", Times, serif;
             font-size: 14pt;
             line-height: 1.45;
@@ -117,12 +118,8 @@
             overflow-wrap: break-word;
             position: relative;
             cursor: text;
-        }
-        .rich-editor-area:empty::before {
-            content: "Осы ақ параққа мәтін жазыңыз немесе Word-тан көшіріп қойыңыз (Ctrl+V)...";
-            color: #94a3b8;
-            font-style: italic;
-            pointer-events: none;
+            user-select: text;
+            -webkit-user-select: text;
         }
         .rich-doc-display table, .rich-editor-area table {
             width: 100%;
@@ -378,7 +375,7 @@
             </div>
             <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    Құжаттарды жүктеу, өңдеу, жаңа іс-шара қосу және қызметкерлердің жеке іс-қағаздарын ашу үшін әкімші құпиясөзін енгізіңіз.
+                    Құжаттарды жүктеу, ақ параққа жазу, жаңа іс-шара қосу және қызметкерлердің жеке іс-қағаздарын ашу үшін әкімші құпиясөзін енгізіңіз.
                 </p>
                 <div>
                     <label for="platform-password-input" class="block text-xs font-extrabold text-slate-700 mb-1.5">Әкімші құпиясөзі *</label>
@@ -1077,6 +1074,7 @@
         const PLATFORM_PASS = '1984@';
         const ADMIN_SESSION_KEY = 'zhanakurylys_admin_mode_v1';
         let isAdminMode = false;
+        let pendingEditSectionAfterLogin = null;
 
         function applyRoleUIState() {
             isAdminMode = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
@@ -1105,11 +1103,16 @@
 
         function ensureAdminAccess() {
             if (!isAdminMode) {
-                showToast("Бұл бөлім тек Әкімшіге рұқсат етілген! Құпиясөзді енгізіңіз.");
+                showToast("Жазу және өзгерту үшін Әкімші құпиясөзін енгізіңіз!");
                 openAdminLoginModal();
                 return false;
             }
             return true;
+        }
+
+        function requestEditAfterLogin(secKey) {
+            pendingEditSectionAfterLogin = secKey;
+            openAdminLoginModal();
         }
 
         function openAdminLoginModal() {
@@ -1123,7 +1126,10 @@
             lucide.createIcons();
         }
 
-        function closeAdminLoginModal() { document.getElementById('admin-login-modal')?.classList.add('hidden'); }
+        function closeAdminLoginModal() {
+            document.getElementById('admin-login-modal')?.classList.add('hidden');
+            pendingEditSectionAfterLogin = null;
+        }
 
         function handleAdminLogin(e) {
             e.preventDefault();
@@ -1132,11 +1138,20 @@
             const card = document.getElementById('auth-card');
             if (!inp) return;
             if (inp.value === PLATFORM_PASS) {
+                const targetSec = pendingEditSectionAfterLogin;
                 sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
                 errEl.classList.add('hidden');
                 closeAdminLoginModal();
                 applyRoleUIState();
-                showToast("Әкімші режимі қосылды! Енді құжаттарды өзгерте аласыз.");
+                showToast("Әкімші режимі қосылды! Енді ақ параққа жаза аласыз.");
+                if (targetSec && currentEventId) {
+                    toggleSectionEdit(targetSec);
+                } else if (currentEventId && currentDocTab) {
+                    const ev = eventsData.find(item => item.id === currentEventId);
+                    if (ev && !hasSectionContent(ev, currentDocTab)) {
+                        toggleSectionEdit(currentDocTab);
+                    }
+                }
             } else {
                 errEl.classList.remove('hidden');
                 card.classList.remove('shake-error');
@@ -1298,6 +1313,14 @@
         let cloudPdfCache = { club: [], staff: [], paid: [] };
         let clubDocCounts = {};
         let staffDocCounts = {};
+
+        function hasSectionContent(ev, secKey) {
+            if (!ev) return false;
+            return Boolean(ev.rawDocxBuffers && ev.rawDocxBuffers[secKey]) ||
+                   Boolean(ev.docxUrls && ev.docxUrls[secKey]) ||
+                   Boolean(ev[secKey] && String(ev[secKey]).replace(/<[^>]*>/g, '').trim().length > 0) ||
+                   Boolean(ev[secKey] && /<(img|table)\b/i.test(String(ev[secKey])));
+        }
 
         // ==================== FACEBOOK ПАРАҚША ФУНКЦИЯЛАРЫ ====================
         function applyFacebookPageUI() {
@@ -1876,6 +1899,7 @@
         }
 
         function placeCaretAtEnd(el) {
+            if (!el) return;
             el.focus();
             const range = document.createRange();
             range.selectNodeContents(el);
@@ -1975,7 +1999,7 @@
                     <button type="button" onclick="removeWordPageWrapper(this, '${secKey}')" class="text-rose-600 hover:underline font-bold cursor-pointer">Бетті өшіру</button>
                 </div>
                 <div class="a4-word-sheet border-2 border-brand-teal/70 shadow-xl" style="padding: ${paddingCss};">
-                    <div contenteditable="true" class="rich-editor-area"></div>
+                    <div contenteditable="true" class="rich-editor-area"><div><br></div></div>
                 </div>
             `;
             const area = wrapper.querySelector('.rich-editor-area');
@@ -1995,20 +2019,20 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="button" onclick="triggerUploadDocFromPC('${sec.key}')" class="admin-only px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs cursor-pointer transition"><i data-lucide="folder-up" class="w-4 h-4"></i> Word (.docx) жүктеу</button>
-                            <button type="button" onclick="toggleSectionEdit('${sec.key}')" class="admin-only px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Өзгерту / Жазу</button>
+                            <button type="button" onclick="toggleSectionEdit('${sec.key}')" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs cursor-pointer transition"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Ақ параққа жазу / Өзгерту</button>
                             <button type="button" onclick="clearCleanSection('${sec.key}')" title="Парақты тазарту" class="admin-only px-3.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1 cursor-pointer transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Тазарту</button>
                             <button type="button" onclick="exportSingleSectionToWord('${sec.key}', '${sec.label}')" class="px-3.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"><i data-lucide="file-down" class="w-3.5 h-3.5"></i> Word (.doc)</button>
                             <button type="button" onclick="printCleanSection('${sec.key}')" class="px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Басып шығару</button>
                         </div>
                     </div>
                     <div id="view-wrapper-${sec.key}" class="word-pages-workspace">
-                        <div id="empty-hint-${sec.key}" class="a4-word-sheet view-mode-sheet no-print flex flex-col items-center justify-center text-center py-24 px-6">
-                            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center mb-3"><i data-lucide="file-text" class="w-7 h-7"></i></div>
-                            <h4 class="text-base font-extrabold text-slate-800">«${sec.label}» парағы әзірге толтырылмаған</h4>
-                            <p class="text-xs sm:text-sm text-slate-500 max-w-md mt-1 mb-5">Бұл бөлімге құжатты тек клуб әкімшісі жүктей алады.</p>
-                            <div class="admin-only flex flex-wrap items-center justify-center gap-2.5">
-                                <button type="button" onclick="triggerUploadDocFromPC('${sec.key}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow cursor-pointer"><i data-lucide="folder-up" class="w-4 h-4"></i> Компьютерден Word (.docx) таңдау</button>
-                                <button type="button" onclick="toggleSectionEdit('${sec.key}')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer"><i data-lucide="edit-3" class="w-4 h-4"></i> Қолмен жазу</button>
+                        <div id="empty-hint-${sec.key}" onclick="toggleSectionEdit('${sec.key}')" title="Ақ параққа жазу үшін басыңыз" class="a4-word-sheet view-mode-sheet no-print flex flex-col items-center justify-center text-center py-24 px-6 cursor-pointer hover:border-brand-teal transition">
+                            <div class="w-14 h-14 rounded-2xl bg-brand-cream text-brand-teal border border-brand-gold flex items-center justify-center mb-3"><i data-lucide="file-pen-line" class="w-7 h-7"></i></div>
+                            <h4 class="text-base font-extrabold text-slate-800">«${sec.label}» парағы әзірге бос</h4>
+                            <p class="text-xs sm:text-sm text-slate-500 max-w-md mt-1 mb-5">Ақ парақты ашып қолмен жазу немесе компьютерден Word (.docx) жүктеу үшін төмендегі батырманы басыңыз.</p>
+                            <div class="flex flex-wrap items-center justify-center gap-2.5" onclick="event.stopPropagation()">
+                                <button type="button" onclick="toggleSectionEdit('${sec.key}')" class="px-4 py-2.5 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow cursor-pointer"><i data-lucide="edit-3" class="w-4 h-4 text-brand-gold"></i> Ақ параққа жазу</button>
+                                <button type="button" onclick="triggerUploadDocFromPC('${sec.key}')" class="admin-only px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow cursor-pointer"><i data-lucide="folder-up" class="w-4 h-4"></i> Компьютерден Word (.docx) таңдау</button>
                             </div>
                         </div>
                         <div id="docx-exact-view-${sec.key}" class="docx-exact-container hidden w-full"></div>
@@ -2030,7 +2054,7 @@
                             <div id="editor-pages-container-${sec.key}" class="word-pages-workspace w-full">
                                 <div class="word-page-wrapper" data-page-index="1">
                                     <div class="word-page-badge"><span>1-бет (A4 форматы • 210 × 297 мм)</span><span>Авто-бетке бөлу қосулы</span></div>
-                                    <div class="a4-word-sheet border-2 border-brand-teal/70 shadow-xl"><div id="editor-${sec.key}" contenteditable="true" class="rich-editor-area"></div></div>
+                                    <div class="a4-word-sheet border-2 border-brand-teal/70 shadow-xl"><div id="editor-${sec.key}" contenteditable="true" class="rich-editor-area"><div><br></div></div></div>
                                 </div>
                             </div>
                             <button type="button" onclick="appendNewWordPageInEditor('${sec.key}')" class="px-5 py-2.5 rounded-xl bg-white hover:bg-brand-cream text-brand-teal border-2 border-dashed border-brand-teal text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow cursor-pointer transition">
@@ -2052,10 +2076,9 @@
             if (!container) return;
             const firstSheet = container.querySelector('.a4-word-sheet');
             const wrapper = createNewEditorPageWrapper(secKey, firstSheet ? firstSheet.style.padding : '20mm 15mm 20mm 25mm');
-            wrapper.querySelector('.rich-editor-area').innerHTML = '';
             container.appendChild(wrapper);
             renumberEditorPageBadges(secKey);
-            wrapper.querySelector('.rich-editor-area')?.focus();
+            placeCaretAtEnd(wrapper.querySelector('.rich-editor-area'));
             wrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
@@ -2079,7 +2102,7 @@
             if (!container) return;
             const paddingCss = getMarginCssString(marginsObj);
             syncMarginInputsUI(secKey, marginsObj);
-            const list = (Array.isArray(pagesArray) && pagesArray.length > 0) ? pagesArray : [''];
+            const list = (Array.isArray(pagesArray) && pagesArray.length > 0) ? pagesArray : ['<div><br></div>'];
             container.innerHTML = list.map((pageHtml, idx) => `
                 <div class="word-page-wrapper" data-page-index="${idx + 1}">
                     <div class="word-page-badge">
@@ -2264,8 +2287,7 @@
             }
             const marginsObj = getSectionMargins(ev, secKey);
             const pagesArr = Array.isArray(ev[`${secKey}_pages`]) && ev[`${secKey}_pages`].length > 0 ? ev[`${secKey}_pages`] : (ev[secKey] ? [ev[secKey]] : []);
-            const rawContent = ev[secKey] || '';
-            const hasContent = Boolean(rawDocxBuffer) || rawContent.trim().length > 0 || Boolean(ev.docxUrls && ev.docxUrls[secKey]);
+            const hasContent = hasSectionContent(ev, secKey);
             const emptyHint = document.getElementById(`empty-hint-${secKey}`);
             const exactContainer = document.getElementById(`docx-exact-view-${secKey}`);
             const pagesStack = document.getElementById(`pages-stack-${secKey}`);
@@ -2289,17 +2311,26 @@
                     renderPagesStackHtml(pagesStack, pagesArr, marginsObj);
                 }
                 populateEditorPages(secKey, pagesArr, marginsObj);
+                resetSectionEditUI(secKey);
             } else {
-                emptyHint.classList.remove('hidden');
                 exactContainer.classList.add('hidden');
                 exactContainer.innerHTML = '';
                 pagesStack.classList.add('hidden');
                 pagesStack.innerHTML = '';
-                populateEditorPages(secKey, [''], marginsObj);
+                populateEditorPages(secKey, ['<div><br></div>'], marginsObj);
+
+                if (isAdminMode) {
+                    // Әкімші кірген болса, бос бөлімде бірден ақ парақ жазуға ашық тұрады
+                    document.getElementById(`view-wrapper-${secKey}`)?.classList.add('hidden');
+                    document.getElementById(`edit-${secKey}`)?.classList.remove('hidden');
+                    setTimeout(() => placeCaretAtEnd(document.getElementById(`editor-${secKey}`)), 50);
+                } else {
+                    emptyHint.classList.remove('hidden');
+                    resetSectionEditUI(secKey);
+                }
             }
             if (ev.fileNames && ev.fileNames[secKey] && hasContent) { fileBadge.textContent = `Файл: ${ev.fileNames[secKey]}`; fileBadge.classList.remove('hidden'); }
             else fileBadge.classList.add('hidden');
-            resetSectionEditUI(secKey);
         }
 
         function renderPagesStackHtml(pagesStack, pagesArr, marginsObj = DEFAULT_MARGINS) {
@@ -2338,8 +2369,7 @@
             CLEAN_SECTIONS.forEach(sec => {
                 const dot = document.getElementById(`dot-${sec.key}`);
                 if (!dot) return;
-                const hasData = Boolean(ev.rawDocxBuffers && ev.rawDocxBuffers[sec.key]) || Boolean(ev.docxUrls && ev.docxUrls[sec.key]) || (ev[sec.key] && ev[sec.key].trim().length > 0);
-                dot.classList.toggle('hidden', !hasData);
+                dot.classList.toggle('hidden', !hasSectionContent(ev, sec.key));
             });
         }
 
@@ -2386,25 +2416,32 @@
         }
 
         function toggleSectionEdit(sec) {
-            if (!ensureAdminAccess()) return;
+            if (!isAdminMode) {
+                showToast("Ақ параққа жазу үшін Әкімші құпиясөзін енгізіңіз!");
+                requestEditAfterLogin(sec);
+                return;
+            }
             const ev = eventsData.find(item => item.id === currentEventId);
             if (!ev) return;
             const marginsObj = getSectionMargins(ev, sec);
-            const pagesArr = Array.isArray(ev[`${sec}_pages`]) && ev[`${sec}_pages`].length > 0 ? ev[`${sec}_pages`] : (ev[sec] ? [ev[sec]] : ['']);
+            const pagesArr = Array.isArray(ev[`${sec}_pages`]) && ev[`${sec}_pages`].length > 0 ? ev[`${sec}_pages`] : (ev[sec] ? [ev[sec]] : ['<div><br></div>']);
             populateEditorPages(sec, pagesArr, marginsObj);
             document.getElementById(`view-wrapper-${sec}`)?.classList.add('hidden');
             document.getElementById(`edit-${sec}`)?.classList.remove('hidden');
             const firstEditor = document.getElementById(`editor-${sec}`);
             if (firstEditor) {
                 setTimeout(() => {
-                    firstEditor.focus();
+                    placeCaretAtEnd(firstEditor);
                     checkAndAutoPaginateEditor(firstEditor, sec);
                 }, 40);
             }
             lucide.createIcons();
         }
 
-        function cancelSectionEdit(sec) { resetSectionEditUI(sec); }
+        function cancelSectionEdit(sec) {
+            document.getElementById(`empty-hint-${sec}`)?.classList.remove('hidden');
+            resetSectionEditUI(sec);
+        }
 
         async function saveSectionEdit(sec) {
             if (!ensureAdminAccess()) return;
@@ -2664,7 +2701,7 @@
         }
 
         function renderEventCardHTML(ev) {
-            const uploadedCount = CLEAN_SECTIONS.filter(s => Boolean(ev.rawDocxBuffers && ev.rawDocxBuffers[s.key]) || Boolean(ev.docxUrls && ev.docxUrls[s.key]) || (ev[s.key] && ev[s.key].trim().length > 0)).length;
+            const uploadedCount = CLEAN_SECTIONS.filter(s => hasSectionContent(ev, s.key)).length;
             return `
                 <div onclick="openEventModal(${ev.id}, 'scenario')" class="group relative bg-white rounded-2xl border-2 border-slate-200/90 hover:border-brand-gold shadow-sm hover:shadow-xl transition-all p-5 flex flex-col justify-between min-h-[220px] cursor-pointer overflow-hidden">
                     <div class="kazakh-pattern-bg absolute inset-0 opacity-20 group-hover:opacity-35 transition-opacity pointer-events-none"></div>
@@ -3374,9 +3411,9 @@
         }
 
         function formatDocContentForEditor(text) {
-            if (!text) return '';
+            if (!text) return '<div><br></div>';
             const raw = String(text).trim();
-            if (!raw || raw === '<br>' || raw === '<div><br></div>') return '';
+            if (!raw || raw === '<br>' || raw === '<div><br></div>') return '<div><br></div>';
             if (/<(p|div|br|b|strong|i|em|u|span|table|tbody|thead|tr|td|th|ul|ol|li|img|h[1-6]|font|section|article)\b[^>]*>/i.test(raw)) return sanitizeRichHtml(raw);
             return raw.split('\n').map(line => `<div>${line ? escapeHtml(line) : '<br>'}</div>`).join('');
         }
