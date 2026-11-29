@@ -52,44 +52,192 @@
             80% { transform: translateX(6px); }
         }
         .shake-error { animation: shakeError 0.35s ease-in-out; }
-        .word-pages-workspace { display: flex; flex-direction: column; align-items: center; gap: 24px; padding-bottom: 32px; width: 100%; }
-        .word-page-wrapper { width: 100%; max-width: 210mm; position: relative; }
-        .word-page-badge { display: flex; align-items: center; justify-content: space-between; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 6px; padding: 0 4px; }
-        .a4-word-sheet {
-            width: 100%; max-width: 210mm; min-height: 297mm; margin: 0 auto; background: #ffffff; color: #000000;
-            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.16); border: 1px solid #cbd5e1; padding: 18mm 18mm 20mm 22mm;
-            box-sizing: border-box; font-family: "Times New Roman", Times, serif; font-size: 13.5pt; line-height: 1.45; position: relative;
+
+        /* WORD НАҚТЫ A4 ПАРАҚ СТАНДАРТЫ */
+        .word-pages-workspace {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+            padding-bottom: 36px;
+            width: 100%;
         }
-        .a4-word-continuous {
-            background-color: #ffffff;
-            background-image: repeating-linear-gradient(to bottom, #ffffff 0mm, #ffffff 296.5mm, #e2e8f0 296.5mm, #cbd5e1 297mm);
+        .word-page-wrapper {
+            width: 210mm;
+            max-width: 100%;
+            position: relative;
+        }
+        .word-page-badge {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 6px;
+            padding: 0 4px;
+        }
+        .a4-word-sheet {
+            width: 210mm;
+            min-height: 297mm;
+            height: 297mm;
+            margin: 0 auto;
+            background: #ffffff;
+            color: #000000;
+            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.18);
+            border: 1px solid #cbd5e1;
+            padding: 20mm 15mm 20mm 25mm;
+            box-sizing: border-box;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 14pt;
+            line-height: 1.45;
+            position: relative;
+            overflow: hidden;
+        }
+        .a4-word-sheet.view-mode-sheet {
+            height: auto;
+            min-height: 297mm;
+            overflow: visible;
         }
         .rich-doc-display, .rich-editor-area {
-            font-family: "Times New Roman", Times, serif; font-size: 13.5pt; line-height: 1.45; color: #000000; outline: none; word-wrap: break-word; position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 100%;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 14pt;
+            line-height: 1.45;
+            color: #000000;
+            outline: none;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            position: relative;
         }
         .rich-doc-display table, .rich-editor-area table {
-            width: 100%; border-collapse: collapse; margin: 10pt 0; font-family: "Times New Roman", Times, serif; font-size: 12pt;
+            width: 100%;
+            border-collapse: collapse;
+            margin: 8pt 0;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 12pt;
         }
         .rich-doc-display td, .rich-doc-display th, .rich-editor-area td, .rich-editor-area th {
-            border: 1pt solid #000000; padding: 5pt 7pt; vertical-align: top;
+            border: 1pt solid #000000;
+            padding: 4pt 6pt;
+            vertical-align: top;
         }
-        .docx-exact-container .docx-wrapper { background: transparent !important; padding: 0 !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 22px !important; }
-        .docx-exact-container .docx-wrapper > section.docx { box-shadow: 0 12px 35px rgba(15, 23, 42, 0.16) !important; border: 1px solid #cbd5e1 !important; margin: 0 auto !important; background: #ffffff !important; }
-        .resizable-img-box { display: inline-block; position: relative; max-width: 100%; vertical-align: middle; margin: 6pt 4pt; user-select: none; border: 2px solid transparent; border-radius: 4px; transition: border-color 0.15s; }
-        .rich-editor-area .resizable-img-box:hover, .rich-editor-area .resizable-img-box.selected { border: 2px dashed #0F4C5C; background: rgba(15, 76, 92, 0.04); }
-        .resizable-img-box img { display: block; width: 100%; height: auto; pointer-events: none; border-radius: 2px; }
-        .img-resize-handle { display: none; position: absolute; width: 13px; height: 13px; background: #D4AF37; border: 2px solid #0F4C5C; border-radius: 3px; z-index: 20; }
-        .rich-editor-area .resizable-img-box:hover .img-resize-handle, .rich-editor-area .resizable-img-box.selected .img-resize-handle { display: block; }
+        .docx-exact-container .docx-wrapper {
+            background: transparent !important;
+            padding: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            gap: 22px !important;
+        }
+        .docx-exact-container .docx-wrapper > section.docx {
+            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.16) !important;
+            border: 1px solid #cbd5e1 !important;
+            margin: 0 auto !important;
+            background: #ffffff !important;
+        }
+
+        /* СУРЕТТЕРДІ ЕРКІН ЖЫЛЖЫТУ ЖӘНЕ ҮЛКЕЙТУ/КІШІРЕЙТУ */
+        .resizable-img-box {
+            display: inline-block;
+            position: relative;
+            max-width: 100%;
+            vertical-align: middle;
+            margin: 4pt;
+            user-select: none;
+            border: 2px solid transparent;
+            border-radius: 4px;
+            transition: border-color 0.12s;
+            cursor: move;
+            z-index: 15;
+        }
+        .rich-editor-area .resizable-img-box:hover,
+        .rich-editor-area .resizable-img-box.selected {
+            border: 2px dashed #0F4C5C;
+            background: rgba(15, 76, 92, 0.04);
+            z-index: 40;
+        }
+        .resizable-img-box img {
+            display: block;
+            width: 100%;
+            height: auto;
+            pointer-events: none;
+            border-radius: 2px;
+        }
+        .img-resize-handle {
+            display: none;
+            position: absolute;
+            width: 13px;
+            height: 13px;
+            background: #D4AF37;
+            border: 2px solid #0F4C5C;
+            border-radius: 3px;
+            z-index: 50;
+        }
+        .rich-editor-area .resizable-img-box:hover .img-resize-handle,
+        .rich-editor-area .resizable-img-box.selected .img-resize-handle {
+            display: block;
+        }
         .img-resize-handle.nw { top: -7px; left: -7px; cursor: nwse-resize; }
         .img-resize-handle.ne { top: -7px; right: -7px; cursor: nesw-resize; }
         .img-resize-handle.sw { bottom: -7px; left: -7px; cursor: nesw-resize; }
         .img-resize-handle.se { bottom: -7px; right: -7px; cursor: nwse-resize; }
-        .img-move-toolbar { display: none; position: absolute; top: -34px; left: 50%; transform: translateX(-50%); background: #0F4C5C; color: #ffffff; border-radius: 8px; padding: 3px 6px; gap: 4px; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.25); z-index: 30; white-space: nowrap; font-family: 'Montserrat', sans-serif; font-size: 10px; font-weight: 700; }
-        .rich-editor-area .resizable-img-box.selected .img-move-toolbar, .rich-editor-area .resizable-img-box:hover .img-move-toolbar { display: flex; }
-        .img-move-toolbar button { padding: 2px 5px; border-radius: 4px; background: rgba(255,255,255,0.15); color: #fff; border: none; cursor: pointer; font-size: 10px; font-weight: 700; }
-        .img-move-toolbar button:hover { background: #D4AF37; color: #09323D; }
-        .img-drag-grip { cursor: grab; padding: 2px 6px; background: #D4AF37; color: #09323D; border-radius: 4px; font-weight: 800; }
-        .mtb-landscape-sheet { width: 100%; max-width: 1240px; min-height: 760px; margin: 0 auto; background: #ffffff; color: #000000; box-shadow: 0 14px 38px rgba(15, 23, 42, 0.16); border: 1px solid #cbd5e1; padding: 20px 24px 24px 24px; box-sizing: border-box; font-family: "Times New Roman", Times, serif; font-size: 12.5pt; line-height: 1.35; }
+
+        .img-move-toolbar {
+            display: none;
+            position: absolute;
+            top: -34px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0F4C5C;
+            color: #ffffff;
+            border-radius: 8px;
+            padding: 3px 6px;
+            gap: 4px;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+            z-index: 60;
+            white-space: nowrap;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+        }
+        .rich-editor-area .resizable-img-box.selected .img-move-toolbar,
+        .rich-editor-area .resizable-img-box:hover .img-move-toolbar {
+            display: flex;
+        }
+        .img-move-toolbar button {
+            padding: 2px 5px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.16);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 700;
+        }
+        .img-move-toolbar button:hover {
+            background: #D4AF37;
+            color: #09323D;
+        }
+        .img-drag-grip {
+            cursor: grab;
+            padding: 2px 6px;
+            background: #D4AF37;
+            color: #09323D;
+            border-radius: 4px;
+            font-weight: 800;
+        }
+
+        /* МТБ АЛЬБОМДЫҚ ПАРАҚ */
+        .mtb-landscape-sheet {
+            width: 100%; max-width: 1240px; min-height: 760px; margin: 0 auto; background: #ffffff; color: #000000;
+            box-shadow: 0 14px 38px rgba(15, 23, 42, 0.16); border: 1px solid #cbd5e1; padding: 20px 24px 24px 24px;
+            box-sizing: border-box; font-family: "Times New Roman", Times, serif; font-size: 12.5pt; line-height: 1.35;
+        }
         .mtb-doc-header { text-align: center; font-weight: bold; font-size: 13.5pt; line-height: 1.3; margin-bottom: 14px; color: #000000; }
         .mtb-landscape-grid { display: grid; grid-template-columns: 360px 1fr; gap: 18px; align-items: start; }
         @media (max-width: 900px) { .mtb-landscape-grid { grid-template-columns: 1fr; } }
@@ -116,18 +264,85 @@
         .club-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s ease; }
         .club-photo:hover img { transform: scale(1.03); }
         .club-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(15, 45, 115, 0.72) 0%, rgba(23, 62, 148, 0.25) 35%, rgba(0, 0, 0, 0.04) 68%); pointer-events: none; }
+
+        /* ПЕЧАТҚА БЕРГЕНДЕ ТЕК А4 ПАРАҚТАҒЫ МӘЛІМЕТТЕР ҚАЗ-ҚАЛПЫНДА ШЫҒУЫ */
         #printable-area { display: none; }
         @media print {
-            html, body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important; }
-            body.printing-active > *:not(#printable-area) { display: none !important; }
-            body.printing-active #printable-area { display: block !important; position: static !important; width: 100% !important; background: #ffffff !important; overflow: visible !important; }
-            #printable-area .word-pages-workspace, #printable-area .docx-exact-container, #printable-area .docx-wrapper { display: block !important; width: 100% !important; padding: 0 !important; margin: 0 !important; background: #ffffff !important; }
-            #printable-area .word-page-wrapper { max-width: none !important; width: 100% !important; margin: 0 !important; page-break-after: always; break-after: page; }
-            #printable-area .word-page-wrapper:last-child { page-break-after: auto; break-after: auto; }
-            #printable-area .a4-word-sheet, #printable-area .docx-wrapper > section.docx { box-shadow: none !important; border: none !important; max-width: none !important; width: 100% !important; min-height: auto !important; margin: 0 !important; padding: 10mm 12mm !important; background: #ffffff !important; background-image: none !important; }
-            .img-move-toolbar, .img-resize-handle, .no-print, .word-page-badge { display: none !important; }
-            .resizable-img-box { border: none !important; position: static !important; left: auto !important; top: auto !important; }
-            #printable-area .mtb-landscape-sheet { box-shadow: none !important; border: none !important; max-width: none !important; width: 100% !important; min-height: auto !important; padding: 6mm !important; }
+            html, body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body.printing-active > *:not(#printable-area) {
+                display: none !important;
+            }
+            body.printing-active #printable-area {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                overflow: visible !important;
+            }
+            #printable-area .word-pages-workspace,
+            #printable-area .docx-exact-container,
+            #printable-area .docx-wrapper {
+                display: block !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+            }
+            #printable-area .word-page-wrapper {
+                width: 210mm !important;
+                max-width: 210mm !important;
+                margin: 0 auto !important;
+                padding: 0 !important;
+                page-break-after: always;
+                break-after: page;
+            }
+            #printable-area .word-page-wrapper:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+            #printable-area .a4-word-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                width: 210mm !important;
+                max-width: 210mm !important;
+                min-height: 296mm !important;
+                height: auto !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+                overflow: visible !important;
+            }
+            #printable-area .docx-wrapper > section.docx {
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 auto !important;
+                background: #ffffff !important;
+            }
+            .img-move-toolbar, .img-resize-handle, .no-print, .word-page-badge {
+                display: none !important;
+            }
+            .resizable-img-box {
+                border: none !important;
+                background: transparent !important;
+            }
+            #printable-area .mtb-landscape-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: none !important;
+                width: 100% !important;
+                min-height: auto !important;
+                padding: 4mm !important;
+            }
         }
     </style>
 </head>
@@ -500,7 +715,7 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-2 mb-0.5">
                         <span id="modal-event-date-badge" class="px-2.5 py-0.5 rounded-full bg-brand-gold text-brand-tealDark text-[11px] font-extrabold"></span>
-                        <span class="text-[11px] text-brand-gold font-semibold hidden sm:inline">Word үлгісіндегі тізбектелген A4 парақтар</span>
+                        <span class="text-[11px] text-brand-gold font-semibold hidden sm:inline">Word үлгісіндегі нақты A4 парақтар (210 × 297 мм)</span>
                     </div>
                     <h3 id="modal-event-title" class="text-base sm:text-xl font-extrabold text-white truncate"></h3>
                 </div>
@@ -522,7 +737,7 @@
                 <button type="button" onclick="switchDocTab('invitation')" data-doctab="invitation" class="doc-tab-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer text-slate-700 hover:bg-brand-gold/20"><i data-lucide="ticket" class="w-4 h-4"></i><span>Шақыру билеті</span><span id="dot-invitation" class="w-2 h-2 rounded-full bg-emerald-400 hidden"></span></button>
                 <button type="button" onclick="switchDocTab('actionplan')" data-doctab="actionplan" class="doc-tab-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer text-slate-700 hover:bg-brand-gold/20"><i data-lucide="clipboard-list" class="w-4 h-4"></i><span>Іс-шара жоспары</span><span id="dot-actionplan" class="w-2 h-2 rounded-full bg-emerald-400 hidden"></span></button>
             </div>
-            <div id="clean-word-sections-container" class="flex-1 overflow-y-auto p-4 sm:p-7 bg-slate-200/80"></div>
+            <div id="clean-word-sections-container" class="flex-1 overflow-y-auto p-4 sm:p-7 bg-slate-300/85"></div>
         </div>
     </div>
 
@@ -1062,6 +1277,8 @@
         let currentMtbHtml = DEFAULT_MTB_LANDSCAPE_HTML;
         let currentMtbRowId = null;
 
+        const DEFAULT_MARGINS = { top: 20, right: 15, bottom: 20, left: 25 };
+
         const DEFAULT_FB_URL = "https://www.facebook.com/search/top?q=%D0%96%D0%B0%D2%A3%D0%B0%D2%9B%D2%B1%D1%80%D1%8B%D0%BB%D1%8B%D1%81%20%D0%B0%D1%83%D1%8B%D0%BB%D0%B4%D1%8B%D2%9B%20%D0%BA%D0%BB%D1%83%D0%B1%D1%8B";
         let currentFbUrl = DEFAULT_FB_URL;
         let currentFbPhotoUrl = CLUB_BUILDING_SVG;
@@ -1311,21 +1528,181 @@
             return template.innerHTML;
         }
 
-        // ==================== СУРЕТТЕРДІ ЖЫЛЖЫТУ ЖӘНЕ КІШІРЕЙТУ ====================
-        function createResizableImageWrapper(imgSrc, widthPx = 360) {
+        // ==================== ПАРАҚ ЖИЕКТЕРІН (MARGINS) БАСҚАРУ ====================
+        function getSectionMargins(ev, secKey) {
+            if (ev && ev[`${secKey}_margins`]) {
+                return {
+                    top: Number(ev[`${secKey}_margins`].top ?? DEFAULT_MARGINS.top),
+                    right: Number(ev[`${secKey}_margins`].right ?? DEFAULT_MARGINS.right),
+                    bottom: Number(ev[`${secKey}_margins`].bottom ?? DEFAULT_MARGINS.bottom),
+                    left: Number(ev[`${secKey}_margins`].left ?? DEFAULT_MARGINS.left)
+                };
+            }
+            return { ...DEFAULT_MARGINS };
+        }
+
+        function getMarginCssString(m) {
+            return `${m.top}mm ${m.right}mm ${m.bottom}mm ${m.left}mm`;
+        }
+
+        function syncMarginInputsUI(secKey, m) {
+            ['top', 'right', 'bottom', 'left'].forEach(side => {
+                const inp = document.getElementById(`margin-${side}-${secKey}`);
+                if (inp) inp.value = m[side];
+            });
+        }
+
+        function setMarginPreset(secKey, top, right, bottom, left) {
+            const m = { top, right, bottom, left };
+            syncMarginInputsUI(secKey, m);
+            applyMarginsToEditorSheets(secKey);
+            showToast(`Парақ жиектері: ${top}×${right}×${bottom}×${left} мм`);
+        }
+
+        function applyMarginsToEditorSheets(secKey) {
+            const top = Math.max(0, Math.min(60, Number(document.getElementById(`margin-top-${secKey}`)?.value ?? 20)));
+            const right = Math.max(0, Math.min(60, Number(document.getElementById(`margin-right-${secKey}`)?.value ?? 15)));
+            const bottom = Math.max(0, Math.min(60, Number(document.getElementById(`margin-bottom-${secKey}`)?.value ?? 20)));
+            const left = Math.max(0, Math.min(60, Number(document.getElementById(`margin-left-${secKey}`)?.value ?? 25)));
+            const paddingCss = `${top}mm ${right}mm ${bottom}mm ${left}mm`;
+
+            const container = document.getElementById(`editor-pages-container-${secKey}`);
+            if (container) {
+                container.querySelectorAll('.a4-word-sheet').forEach(sheet => {
+                    sheet.style.padding = paddingCss;
+                });
+                const firstArea = container.querySelector('.rich-editor-area');
+                if (firstArea) checkAndAutoPaginateEditor(firstArea, secKey);
+            }
+        }
+
+        // ==================== WORD-ТАН МӘТІН МЕН СУРЕТТІ БІРГЕ КӨШІРІП ҚОЮ (PASTE) ====================
+        function fileToDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleEditorSmartPaste(e, editorArea, secKey) {
+            const clipboard = e.clipboardData || window.clipboardData;
+            if (!clipboard) return;
+
+            const htmlData = clipboard.getData('text/html');
+            const items = Array.from(clipboard.items || []);
+            const imageFiles = items.filter(it => it.type && it.type.startsWith('image/')).map(it => it.getAsFile()).filter(Boolean);
+
+            // 1. Word-тан мәтін мен сурет бірге көшірілгенде (HTML ішінде суреттер бар болса)
+            if (htmlData && /<img\b/i.test(htmlData)) {
+                e.preventDefault();
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = sanitizeRichHtml(htmlData);
+
+                // Word-тан келген file:// немесе жарамсыз сурет көздерін буфердегі нақты суреттермен алмастыру
+                const imgs = Array.from(tempDiv.querySelectorAll('img'));
+                let fileIdx = 0;
+                for (const img of imgs) {
+                    const src = img.getAttribute('src') || '';
+                    if (!src.startsWith('data:image/') && !/^https?:\/\//i.test(src)) {
+                        if (imageFiles[fileIdx]) {
+                            const dataUrl = await fileToDataURL(imageFiles[fileIdx]);
+                            img.setAttribute('src', dataUrl);
+                            fileIdx++;
+                        } else {
+                            img.remove();
+                            continue;
+                        }
+                    }
+                    const w = parseInt(img.getAttribute('width') || img.style.width, 10) || 320;
+                    const box = createResizableImageWrapper(img.getAttribute('src'), Math.min(Math.max(w, 90), 540));
+                    img.replaceWith(box);
+                }
+
+                // Егер буферде қосымша сурет файлы қалып қойса, оны да қосу
+                while (fileIdx < imageFiles.length) {
+                    const dataUrl = await fileToDataURL(imageFiles[fileIdx]);
+                    const box = createResizableImageWrapper(dataUrl, 320);
+                    tempDiv.appendChild(box);
+                    fileIdx++;
+                }
+
+                insertHtmlAtCursor(editorArea, tempDiv.innerHTML);
+                enhanceEditorImages(editorArea);
+                if (secKey && secKey !== 'mtb') checkAndAutoPaginateEditor(editorArea, secKey);
+                return;
+            }
+
+            // 2. Тек сурет файлының өзі көшірілгенде (мысалы, Word ішінен суретті Copy жасағанда)
+            if (imageFiles.length > 0) {
+                e.preventDefault();
+                for (const imgFile of imageFiles) {
+                    const dataUrl = await fileToDataURL(imgFile);
+                    const box = createResizableImageWrapper(dataUrl, 320);
+                    box.classList.add('selected');
+                    insertNodeAtCursor(editorArea, box);
+                }
+                if (secKey && secKey !== 'mtb') checkAndAutoPaginateEditor(editorArea, secKey);
+                return;
+            }
+
+            // 3. Қарапайым мәтін/кесте қойылған соң автоматты бетке бөлуді тексеру
+            setTimeout(() => {
+                enhanceEditorImages(editorArea);
+                if (secKey && secKey !== 'mtb') checkAndAutoPaginateEditor(editorArea, secKey);
+            }, 30);
+        }
+
+        function insertHtmlAtCursor(editorArea, html) {
+            editorArea.focus();
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0 && editorArea.contains(sel.anchorNode)) {
+                document.execCommand('insertHTML', false, html);
+            } else {
+                editorArea.insertAdjacentHTML('beforeend', html);
+            }
+        }
+
+        function insertNodeAtCursor(editorArea, node) {
+            editorArea.focus();
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0 && editorArea.contains(sel.anchorNode)) {
+                const range = sel.getRangeAt(0);
+                range.deleteContents();
+                range.insertNode(node);
+                range.setStartAfter(node);
+                range.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(range);
+            } else {
+                editorArea.appendChild(node);
+            }
+        }
+
+        // ==================== СУРЕТТЕРДІ ЕРКІН ЖЫЛЖЫТУ ЖӘНЕ ҮЛКЕЙТУ/КІШІРЕЙТУ ====================
+        function createResizableImageWrapper(imgSrc, widthPx = 320, offsetX = 0, offsetY = 0) {
             const box = document.createElement('div');
             box.className = 'resizable-img-box';
             box.contentEditable = 'false';
             box.style.width = `${widthPx}px`;
+            if (offsetX || offsetY) {
+                box.dataset.offsetX = String(offsetX);
+                box.dataset.offsetY = String(offsetY);
+                box.style.position = 'relative';
+                box.style.left = `${offsetX}px`;
+                box.style.top = `${offsetY}px`;
+            }
             box.innerHTML = `
                 <div class="img-move-toolbar" contenteditable="false">
-                    <span class="img-drag-grip" title="Ұстап тұрып жылжыту">✥ Жылжыту</span>
-                    <button type="button" data-img-action="left">⬅</button>
-                    <button type="button" data-img-action="center">⬌</button>
-                    <button type="button" data-img-action="right">➡</button>
-                    <button type="button" data-img-action="smaller">-10%</button>
-                    <button type="button" data-img-action="larger">+10%</button>
-                    <button type="button" data-img-action="delete" style="background:#e11d48;">✕</button>
+                    <span class="img-drag-grip" title="Мышкамен ұстап кез келген жаққа жылжытыңыз">✥ Жылжыту</span>
+                    <button type="button" data-img-action="left" title="Солға">⬅</button>
+                    <button type="button" data-img-action="center" title="Ортаға">⬌</button>
+                    <button type="button" data-img-action="right" title="Оңға">➡</button>
+                    <button type="button" data-img-action="smaller" title="Кішірейту">-10%</button>
+                    <button type="button" data-img-action="larger" title="Үлкейту">+10%</button>
+                    <button type="button" data-img-action="resetpos" title="Орнын бастапқыға келтіру">↺</button>
+                    <button type="button" data-img-action="delete" title="Өшіру" style="background:#e11d48;">✕</button>
                 </div>
                 <img src="${imgSrc}" alt="Құжат суреті">
                 <span class="img-resize-handle nw" data-dir="nw"></span>
@@ -1339,11 +1716,15 @@
         function enhanceEditorImages(containerEl) {
             if (!containerEl) return;
             Array.from(containerEl.querySelectorAll('img')).forEach(img => {
-                if (img.closest('.resizable-img-box')) return;
+                const existingBox = img.closest('.resizable-img-box');
+                if (existingBox) {
+                    existingBox.contentEditable = 'false';
+                    return;
+                }
                 const src = img.getAttribute('src');
                 if (!src) return;
-                const currentW = img.offsetWidth || parseInt(img.style.width, 10) || 360;
-                const box = createResizableImageWrapper(src, Math.min(Math.max(currentW, 120), 640));
+                const currentW = img.offsetWidth || parseInt(img.style.width, 10) || 320;
+                const box = createResizableImageWrapper(src, Math.min(Math.max(currentW, 80), 600));
                 img.replaceWith(box);
             });
         }
@@ -1351,30 +1732,66 @@
         let activeDragState = null;
         document.addEventListener('mousedown', (e) => {
             const editorArea = e.target.closest('.rich-editor-area');
-            if (!e.target.closest('.resizable-img-box')) document.querySelectorAll('.resizable-img-box.selected').forEach(b => b.classList.remove('selected'));
+            if (!e.target.closest('.resizable-img-box')) {
+                document.querySelectorAll('.resizable-img-box.selected').forEach(b => b.classList.remove('selected'));
+            }
             if (!editorArea) return;
             const box = e.target.closest('.resizable-img-box');
             if (!box) return;
             e.preventDefault();
             document.querySelectorAll('.resizable-img-box.selected').forEach(b => b.classList.remove('selected'));
             box.classList.add('selected');
+
             const actionBtn = e.target.closest('[data-img-action]');
             if (actionBtn) {
                 const act = actionBtn.dataset.imgAction;
                 const curWidth = box.offsetWidth || 300;
-                if (act === 'smaller') box.style.width = `${Math.max(60, Math.round(curWidth * 0.88))}px`;
-                else if (act === 'larger') { const maxW = editorArea.clientWidth || 680; box.style.width = `${Math.min(maxW, Math.round(curWidth * 1.14))}px`; }
-                else if (act === 'left') { box.style.display = 'block'; box.style.marginLeft = '0'; box.style.marginRight = 'auto'; }
-                else if (act === 'center') { box.style.display = 'block'; box.style.marginLeft = 'auto'; box.style.marginRight = 'auto'; }
-                else if (act === 'right') { box.style.display = 'block'; box.style.marginLeft = 'auto'; box.style.marginRight = '0'; }
-                else if (act === 'delete') box.remove();
+                if (act === 'smaller') box.style.width = `${Math.max(50, Math.round(curWidth * 0.88))}px`;
+                else if (act === 'larger') {
+                    const maxW = editorArea.clientWidth || 680;
+                    box.style.width = `${Math.min(maxW, Math.round(curWidth * 1.14))}px`;
+                } else if (act === 'left') {
+                    box.style.display = 'block'; box.style.marginLeft = '0'; box.style.marginRight = 'auto';
+                    box.style.left = '0px'; box.dataset.offsetX = '0';
+                } else if (act === 'center') {
+                    box.style.display = 'block'; box.style.marginLeft = 'auto'; box.style.marginRight = 'auto';
+                    box.style.left = '0px'; box.dataset.offsetX = '0';
+                } else if (act === 'right') {
+                    box.style.display = 'block'; box.style.marginLeft = 'auto'; box.style.marginRight = '0';
+                    box.style.left = '0px'; box.dataset.offsetX = '0';
+                } else if (act === 'resetpos') {
+                    box.dataset.offsetX = '0'; box.dataset.offsetY = '0';
+                    box.style.left = '0px'; box.style.top = '0px';
+                } else if (act === 'delete') {
+                    box.remove();
+                }
                 return;
             }
+
             const handle = e.target.closest('.img-resize-handle');
-            if (handle) { activeDragState = { mode: 'resize', dir: handle.dataset.dir, box, editorArea, startX: e.clientX, startWidth: box.offsetWidth }; return; }
-            const currentLeft = parseFloat(box.dataset.offsetX || '0') || 0;
-            const currentTop = parseFloat(box.dataset.offsetY || '0') || 0;
-            activeDragState = { mode: 'move', box, editorArea, startX: e.clientX, startY: e.clientY, origX: currentLeft, origY: currentTop };
+            if (handle) {
+                activeDragState = {
+                    mode: 'resize',
+                    dir: handle.dataset.dir,
+                    box,
+                    editorArea,
+                    startX: e.clientX,
+                    startWidth: box.offsetWidth
+                };
+                return;
+            }
+
+            const currentLeft = parseFloat(box.dataset.offsetX || box.style.left || '0') || 0;
+            const currentTop = parseFloat(box.dataset.offsetY || box.style.top || '0') || 0;
+            activeDragState = {
+                mode: 'move',
+                box,
+                editorArea,
+                startX: e.clientX,
+                startY: e.clientY,
+                origX: currentLeft,
+                origY: currentTop
+            };
         });
 
         document.addEventListener('mousemove', (e) => {
@@ -1384,7 +1801,7 @@
                 const dx = e.clientX - activeDragState.startX;
                 const factor = (activeDragState.dir === 'nw' || activeDragState.dir === 'sw') ? -1 : 1;
                 const maxW = activeDragState.editorArea.clientWidth || 680;
-                const nextW = Math.min(maxW, Math.max(55, activeDragState.startWidth + dx * factor));
+                const nextW = Math.min(maxW, Math.max(45, activeDragState.startWidth + dx * factor));
                 activeDragState.box.style.width = `${Math.round(nextW)}px`;
             } else if (activeDragState.mode === 'move') {
                 const dx = e.clientX - activeDragState.startX;
@@ -1398,7 +1815,152 @@
                 activeDragState.box.style.top = `${nextY}px`;
             }
         });
-        document.addEventListener('mouseup', () => { if (activeDragState) activeDragState = null; });
+
+        document.addEventListener('mouseup', () => {
+            if (activeDragState) activeDragState = null;
+        });
+
+        // ==================== А4 ПАРАҚ ТОЛҒАНДА АВТОМАТТЫ КЕЛЕСІ БЕТКЕ КӨШІРУ (AUTO-PAGINATION) ====================
+        let isPaginatingLock = false;
+
+        function bindEditorAutoPagination(editorArea, secKey) {
+            if (!editorArea || editorArea.dataset.paginatedBound === '1') return;
+            editorArea.dataset.paginatedBound = '1';
+
+            editorArea.addEventListener('paste', (e) => handleEditorSmartPaste(e, editorArea, secKey));
+
+            if (secKey && secKey !== 'mtb') {
+                editorArea.addEventListener('input', () => {
+                    checkAndAutoPaginateEditor(editorArea, secKey);
+                });
+                editorArea.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace') {
+                        const sel = window.getSelection();
+                        const wrapper = editorArea.closest('.word-page-wrapper');
+                        const prevWrapper = wrapper?.previousElementSibling;
+                        if (prevWrapper && sel && sel.isCollapsed && sel.anchorOffset === 0) {
+                            const isAtVeryStart = (sel.anchorNode === editorArea) ||
+                                (editorArea.firstChild && (sel.anchorNode === editorArea.firstChild || editorArea.firstChild.contains(sel.anchorNode)) && isCursorAtStartOfElement(editorArea));
+                            if (isAtVeryStart && editorArea.textContent.trim() === '' && !editorArea.querySelector('img, table')) {
+                                e.preventDefault();
+                                const prevEditor = prevWrapper.querySelector('.rich-editor-area');
+                                wrapper.remove();
+                                renumberEditorPageBadges(secKey);
+                                if (prevEditor) placeCaretAtEnd(prevEditor);
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function isCursorAtStartOfElement(rootEl) {
+            const sel = window.getSelection();
+            if (!sel || sel.rangeCount === 0) return false;
+            const range = sel.getRangeAt(0).cloneRange();
+            range.selectNodeContents(rootEl);
+            range.setEnd(sel.getRangeAt(0).startContainer, sel.getRangeAt(0).startOffset);
+            return range.toString().length === 0;
+        }
+
+        function placeCaretAtEnd(el) {
+            el.focus();
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            range.collapse(false);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+        }
+
+        function renumberEditorPageBadges(secKey) {
+            const container = document.getElementById(`editor-pages-container-${secKey}`);
+            if (!container) return;
+            container.querySelectorAll('.word-page-wrapper').forEach((w, idx) => {
+                w.dataset.pageIndex = String(idx + 1);
+                const labelSpan = w.querySelector('.word-page-badge span');
+                if (labelSpan) labelSpan.textContent = `${idx + 1}-бет (A4 форматы • 210 × 297 мм)`;
+            });
+        }
+
+        function checkAndAutoPaginateEditor(startArea, secKey) {
+            if (isPaginatingLock || !startArea || !secKey || secKey === 'mtb') return;
+            const container = document.getElementById(`editor-pages-container-${secKey}`);
+            if (!container) return;
+
+            isPaginatingLock = true;
+            try {
+                let currentArea = startArea;
+                let safetyCounter = 0;
+
+                while (currentArea && safetyCounter < 25) {
+                    safetyCounter++;
+                    // А4 ішкі биіктігінен асқанын тексеру
+                    if (currentArea.scrollHeight <= currentArea.clientHeight + 2) {
+                        currentArea = currentArea.closest('.word-page-wrapper')?.nextElementSibling?.querySelector('.rich-editor-area');
+                        continue;
+                    }
+
+                    // Егер парақта тек бір ғана текст түйіні болса, оны жолдарға/блоктарға бөлу
+                    if (currentArea.childNodes.length === 1 && currentArea.firstChild.nodeType === Node.TEXT_NODE) {
+                        const txt = currentArea.firstChild.textContent || '';
+                        const mid = Math.floor(txt.length * 0.75);
+                        const splitPos = txt.lastIndexOf(' ', mid) > 0 ? txt.lastIndexOf(' ', mid) : mid;
+                        const firstPart = txt.slice(0, splitPos);
+                        const secondPart = txt.slice(splitPos).trimStart();
+                        currentArea.innerHTML = `<div>${escapeHtml(firstPart)}</div><div>${escapeHtml(secondPart)}</div>`;
+                    }
+
+                    if (currentArea.childNodes.length <= 1) break;
+
+                    const curWrapper = currentArea.closest('.word-page-wrapper');
+                    let nextWrapper = curWrapper?.nextElementSibling;
+                    if (!nextWrapper) {
+                        nextWrapper = createNewEditorPageWrapper(secKey, curWrapper.querySelector('.a4-word-sheet')?.style.padding || '');
+                        container.appendChild(nextWrapper);
+                        renumberEditorPageBadges(secKey);
+                    }
+                    const nextArea = nextWrapper.querySelector('.rich-editor-area');
+
+                    const activeBefore = document.activeElement === currentArea;
+                    let movedAny = false;
+                    while (currentArea.scrollHeight > currentArea.clientHeight + 2 && currentArea.childNodes.length > 1) {
+                        const lastNode = currentArea.lastChild;
+                        if (!lastNode) break;
+                        nextArea.insertBefore(lastNode, nextArea.firstChild);
+                        movedAny = true;
+                    }
+
+                    if (!movedAny) break;
+                    if (activeBefore) {
+                        placeCaretAtEnd(nextArea);
+                    }
+                    currentArea = nextArea;
+                }
+            } finally {
+                isPaginatingLock = false;
+            }
+        }
+
+        function createNewEditorPageWrapper(secKey, paddingCss = '20mm 15mm 20mm 25mm') {
+            const container = document.getElementById(`editor-pages-container-${secKey}`);
+            const pageNum = (container ? container.querySelectorAll('.word-page-wrapper').length : 0) + 1;
+            const wrapper = document.createElement('div');
+            wrapper.className = 'word-page-wrapper';
+            wrapper.dataset.pageIndex = String(pageNum);
+            wrapper.innerHTML = `
+                <div class="word-page-badge">
+                    <span>${pageNum}-бет (A4 форматы • 210 × 297 мм)</span>
+                    <button type="button" onclick="removeWordPageWrapper(this, '${secKey}')" class="text-rose-600 hover:underline font-bold cursor-pointer">Бетті өшіру</button>
+                </div>
+                <div class="a4-word-sheet border-2 border-brand-teal/70 shadow-xl" style="padding: ${paddingCss};">
+                    <div contenteditable="true" class="rich-editor-area"></div>
+                </div>
+            `;
+            const area = wrapper.querySelector('.rich-editor-area');
+            bindEditorAutoPagination(area, secKey);
+            return wrapper;
+        }
 
         // ==================== WORD СИЯҚТЫ ТІЗБЕКТЕЛГЕН АҚ ПАРАҚТАР UI ====================
         function buildCleanWordSectionsDOM() {
@@ -1419,7 +1981,7 @@
                         </div>
                     </div>
                     <div id="view-wrapper-${sec.key}" class="word-pages-workspace">
-                        <div id="empty-hint-${sec.key}" class="a4-word-sheet no-print flex flex-col items-center justify-center text-center py-24 px-6">
+                        <div id="empty-hint-${sec.key}" class="a4-word-sheet view-mode-sheet no-print flex flex-col items-center justify-center text-center py-24 px-6">
                             <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center mb-3"><i data-lucide="file-text" class="w-7 h-7"></i></div>
                             <h4 class="text-base font-extrabold text-slate-800">«${sec.label}» парағы әзірге толтырылмаған</h4>
                             <p class="text-xs sm:text-sm text-slate-500 max-w-md mt-1 mb-5">Бұл бөлімге құжатты тек клуб әкімшісі жүктей алады.</p>
@@ -1431,11 +1993,11 @@
                         <div id="docx-exact-view-${sec.key}" class="docx-exact-container hidden w-full"></div>
                         <div id="pages-stack-${sec.key}" class="word-pages-workspace hidden"></div>
                     </div>
-                    <div id="edit-${sec.key}" class="hidden flex flex-col lg:flex-row items-start gap-4 max-w-[1400px] mx-auto">
-                        <aside class="w-full lg:w-72 shrink-0 lg:sticky lg:top-0 bg-white rounded-2xl border-2 border-brand-teal shadow-lg p-3.5 space-y-3">
+                    <div id="edit-${sec.key}" class="hidden flex flex-col lg:flex-row items-start gap-4 max-w-[1440px] mx-auto">
+                        <aside class="w-full lg:w-76 shrink-0 lg:sticky lg:top-0 bg-white rounded-2xl border-2 border-brand-teal shadow-lg p-3.5 space-y-3">
                             <div class="flex items-center justify-between border-b border-slate-200 pb-2">
                                 <span class="text-xs font-extrabold uppercase text-brand-teal">${sec.label} — Өңдеу</span>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Word</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">A4 Word</span>
                             </div>
                             <div id="toolbar-slot-${sec.key}"></div>
                             <div class="pt-2 border-t border-slate-200 grid grid-cols-2 gap-2">
@@ -1443,15 +2005,15 @@
                                 <button type="button" onclick="saveSectionEdit('${sec.key}')" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow cursor-pointer flex items-center justify-center gap-1"><i data-lucide="check" class="w-4 h-4"></i> Сақтау</button>
                             </div>
                         </aside>
-                        <div class="flex-1 w-full min-w-0 flex flex-col items-center gap-5">
+                        <div class="flex-1 w-full min-w-0 flex flex-col items-center gap-5 overflow-x-auto">
                             <div id="editor-pages-container-${sec.key}" class="word-pages-workspace w-full">
                                 <div class="word-page-wrapper" data-page-index="1">
-                                    <div class="word-page-badge"><span>1-бет (A4 форматы)</span><span>210 × 297 мм</span></div>
-                                    <div class="a4-word-sheet a4-word-continuous border-2 border-brand-teal/70 shadow-xl"><div id="editor-${sec.key}" contenteditable="true" class="rich-editor-area min-h-[255mm]"></div></div>
+                                    <div class="word-page-badge"><span>1-бет (A4 форматы • 210 × 297 мм)</span><span>Авто-бетке бөлу қосулы</span></div>
+                                    <div class="a4-word-sheet border-2 border-brand-teal/70 shadow-xl"><div id="editor-${sec.key}" contenteditable="true" class="rich-editor-area"></div></div>
                                 </div>
                             </div>
                             <button type="button" onclick="appendNewWordPageInEditor('${sec.key}')" class="px-5 py-2.5 rounded-xl bg-white hover:bg-brand-cream text-brand-teal border-2 border-dashed border-brand-teal text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow cursor-pointer transition">
-                                <i data-lucide="file-plus-2" class="w-4 h-4 text-brand-gold"></i><span>+ Астынан жаңа А4 парақ ашу</span>
+                                <i data-lucide="file-plus-2" class="w-4 h-4 text-brand-gold"></i><span>+ Қолмен жаңа А4 парақ қосу</span>
                             </button>
                         </div>
                     </div>
@@ -1462,28 +2024,18 @@
         function appendNewWordPageInEditor(secKey) {
             const container = document.getElementById(`editor-pages-container-${secKey}`);
             if (!container) return;
-            const pageNum = container.querySelectorAll('.word-page-wrapper').length + 1;
-            const wrapper = document.createElement('div');
-            wrapper.className = 'word-page-wrapper';
-            wrapper.dataset.pageIndex = String(pageNum);
-            wrapper.innerHTML = `
-                <div class="word-page-badge"><span>${pageNum}-бет (A4 форматы)</span><button type="button" onclick="removeWordPageWrapper(this, '${secKey}')" class="text-rose-600 hover:underline font-bold cursor-pointer">Бетті өшіру</button></div>
-                <div class="a4-word-sheet border-2 border-brand-teal/70 shadow-xl"><div contenteditable="true" class="rich-editor-area min-h-[255mm]"><div><br></div></div></div>
-            `;
+            const firstSheet = container.querySelector('.a4-word-sheet');
+            const wrapper = createNewEditorPageWrapper(secKey, firstSheet ? firstSheet.style.padding : '20mm 15mm 20mm 25mm');
+            wrapper.querySelector('.rich-editor-area').innerHTML = '<div><br></div>';
             container.appendChild(wrapper);
+            renumberEditorPageBadges(secKey);
             wrapper.querySelector('.rich-editor-area')?.focus();
             wrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
         function removeWordPageWrapper(btn, secKey) {
             btn.closest('.word-page-wrapper')?.remove();
-            const container = document.getElementById(`editor-pages-container-${secKey}`);
-            if (!container) return;
-            container.querySelectorAll('.word-page-wrapper').forEach((w, idx) => {
-                w.dataset.pageIndex = String(idx + 1);
-                const labelSpan = w.querySelector('.word-page-badge span');
-                if (labelSpan) labelSpan.textContent = `${idx + 1}-бет (A4 форматы)`;
-            });
+            renumberEditorPageBadges(secKey);
         }
 
         function collectEditorPagesHtml(secKey) {
@@ -1496,17 +2048,27 @@
             });
         }
 
-        function populateEditorPages(secKey, pagesArray) {
+        function populateEditorPages(secKey, pagesArray, marginsObj = DEFAULT_MARGINS) {
             const container = document.getElementById(`editor-pages-container-${secKey}`);
             if (!container) return;
+            const paddingCss = getMarginCssString(marginsObj);
+            syncMarginInputsUI(secKey, marginsObj);
             const list = (Array.isArray(pagesArray) && pagesArray.length > 0) ? pagesArray : ['<div><br></div>'];
             container.innerHTML = list.map((pageHtml, idx) => `
                 <div class="word-page-wrapper" data-page-index="${idx + 1}">
-                    <div class="word-page-badge"><span>${idx + 1}-бет (A4 форматы)</span>${idx === 0 ? '<span>210 × 297 мм</span>' : `<button type="button" onclick="removeWordPageWrapper(this, '${secKey}')" class="text-rose-600 hover:underline font-bold cursor-pointer">Бетті өшіру</button>`}</div>
-                    <div class="a4-word-sheet a4-word-continuous border-2 border-brand-teal/70 shadow-xl"><div ${idx === 0 ? `id="editor-${secKey}"` : ''} contenteditable="true" class="rich-editor-area min-h-[255mm]">${formatDocContentForEditor(pageHtml)}</div></div>
+                    <div class="word-page-badge">
+                        <span>${idx + 1}-бет (A4 форматы • 210 × 297 мм)</span>
+                        ${idx === 0 ? '<span>Авто-бетке бөлу қосулы</span>' : `<button type="button" onclick="removeWordPageWrapper(this, '${secKey}')" class="text-rose-600 hover:underline font-bold cursor-pointer">Бетті өшіру</button>`}
+                    </div>
+                    <div class="a4-word-sheet border-2 border-brand-teal/70 shadow-xl" style="padding: ${paddingCss};">
+                        <div ${idx === 0 ? `id="editor-${secKey}"` : ''} contenteditable="true" class="rich-editor-area">${formatDocContentForEditor(pageHtml)}</div>
+                    </div>
                 </div>
             `).join('');
-            container.querySelectorAll('.rich-editor-area').forEach(area => enhanceEditorImages(area));
+            container.querySelectorAll('.rich-editor-area').forEach(area => {
+                enhanceEditorImages(area);
+                bindEditorAutoPagination(area, secKey);
+            });
         }
 
         function getCleanPrintableOrWordHtml(secKey) {
@@ -1536,18 +2098,29 @@
             return wrapper.innerHTML;
         }
 
-        function triggerPrintWithArea(contentHtml, isLandscape = false) {
+        // ==================== ПЕЧАТҚА БЕРУ (А4 ПАРАҚТАҒЫ МӘЛІМЕТТЕР ҚАЗ-ҚАЛПЫНДА) ====================
+        function triggerPrintWithArea(contentHtml, isLandscape = false, customPageMargin = '0mm') {
             const printArea = document.getElementById('printable-area');
             if (!printArea) return;
             if (!contentHtml || !contentHtml.trim()) { showToast("Басып шығару үшін құжат бос болмауы керек."); return; }
             let pageStyle = document.getElementById('dynamic-print-page-style');
-            if (!pageStyle) { pageStyle = document.createElement('style'); pageStyle.id = 'dynamic-print-page-style'; document.head.appendChild(pageStyle); }
-            pageStyle.textContent = isLandscape ? '@page { size: A4 landscape; margin: 8mm; }' : '@page { size: A4 portrait; margin: 12mm; }';
+            if (!pageStyle) {
+                pageStyle = document.createElement('style');
+                pageStyle.id = 'dynamic-print-page-style';
+                document.head.appendChild(pageStyle);
+            }
+            pageStyle.textContent = isLandscape
+                ? `@page { size: A4 landscape; margin: 8mm; }`
+                : `@page { size: A4 portrait; margin: ${customPageMargin}; }`;
             printArea.innerHTML = contentHtml;
             document.body.classList.add('printing-active');
-            const cleanupPrint = () => { document.body.classList.remove('printing-active'); printArea.innerHTML = ''; window.removeEventListener('afterprint', cleanupPrint); };
+            const cleanupPrint = () => {
+                document.body.classList.remove('printing-active');
+                printArea.innerHTML = '';
+                window.removeEventListener('afterprint', cleanupPrint);
+            };
             window.addEventListener('afterprint', cleanupPrint);
-            requestAnimationFrame(() => setTimeout(() => window.print(), 120));
+            requestAnimationFrame(() => setTimeout(() => window.print(), 140));
         }
 
         function printCleanSection(secKey) {
@@ -1557,12 +2130,29 @@
             const exactContainer = document.getElementById(`docx-exact-view-${secKey}`);
             const stackContainer = document.getElementById(`pages-stack-${secKey}`);
             let contentToPrint = '';
+
             if (editEl && !editEl.classList.contains('hidden')) {
-                contentToPrint = collectEditorPagesHtml(secKey).map(pHtml => `<div class="word-page-wrapper"><div class="a4-word-sheet"><div class="rich-doc-display">${formatDocContentForDisplay(pHtml)}</div></div></div>`).join('');
-            } else if (exactContainer && !exactContainer.classList.contains('hidden') && exactContainer.innerHTML.trim()) contentToPrint = exactContainer.innerHTML;
-            else if (stackContainer && !stackContainer.classList.contains('hidden') && stackContainer.innerHTML.trim()) contentToPrint = stackContainer.innerHTML;
-            else if (ev[secKey] && ev[secKey].trim()) contentToPrint = `<div class="word-page-wrapper"><div class="a4-word-sheet"><div class="rich-doc-display">${formatDocContentForDisplay(ev[secKey])}</div></div></div>`;
-            triggerPrintWithArea(contentToPrint, false);
+                const top = Number(document.getElementById(`margin-top-${secKey}`)?.value ?? 20);
+                const right = Number(document.getElementById(`margin-right-${secKey}`)?.value ?? 15);
+                const bottom = Number(document.getElementById(`margin-bottom-${secKey}`)?.value ?? 20);
+                const left = Number(document.getElementById(`margin-left-${secKey}`)?.value ?? 25);
+                const paddingCss = `${top}mm ${right}mm ${bottom}mm ${left}mm`;
+                contentToPrint = collectEditorPagesHtml(secKey).map(pHtml => `
+                    <div class="word-page-wrapper">
+                        <div class="a4-word-sheet" style="padding: ${paddingCss};">
+                            <div class="rich-doc-display">${formatDocContentForDisplay(pHtml)}</div>
+                        </div>
+                    </div>
+                `).join('');
+            } else if (exactContainer && !exactContainer.classList.contains('hidden') && exactContainer.innerHTML.trim()) {
+                contentToPrint = exactContainer.innerHTML;
+            } else if (stackContainer && !stackContainer.classList.contains('hidden') && stackContainer.innerHTML.trim()) {
+                contentToPrint = stackContainer.innerHTML;
+            } else if (ev[secKey] && ev[secKey].trim()) {
+                const paddingCss = getMarginCssString(getSectionMargins(ev, secKey));
+                contentToPrint = `<div class="word-page-wrapper"><div class="a4-word-sheet" style="padding: ${paddingCss};"><div class="rich-doc-display">${formatDocContentForDisplay(ev[secKey])}</div></div></div>`;
+            }
+            triggerPrintWithArea(contentToPrint, false, '0mm');
         }
 
         function triggerUploadDocFromPC(targetSec) {
@@ -1646,6 +2236,7 @@
                     }
                 } catch (fetchErr) { console.warn("Docx бұлттан жүктелмеді:", fetchErr); }
             }
+            const marginsObj = getSectionMargins(ev, secKey);
             const pagesArr = Array.isArray(ev[`${secKey}_pages`]) && ev[`${secKey}_pages`].length > 0 ? ev[`${secKey}_pages`] : (ev[secKey] ? [ev[secKey]] : []);
             const rawContent = ev[secKey] || '';
             const hasContent = Boolean(rawDocxBuffer) || rawContent.trim().length > 0 || Boolean(ev.docxUrls && ev.docxUrls[secKey]);
@@ -1664,34 +2255,35 @@
                         await window.docx.renderAsync(rawDocxBuffer, exactContainer, null, { className: 'docx', inWrapper: true, ignoreWidth: false, ignoreHeight: false, ignoreFonts: false, breakPages: true, useBase64URL: true });
                     } catch (renderErr) {
                         exactContainer.classList.add('hidden');
-                        renderPagesStackHtml(pagesStack, pagesArr);
+                        renderPagesStackHtml(pagesStack, pagesArr, marginsObj);
                     }
                 } else {
                     exactContainer.classList.add('hidden');
                     exactContainer.innerHTML = '';
-                    renderPagesStackHtml(pagesStack, pagesArr);
+                    renderPagesStackHtml(pagesStack, pagesArr, marginsObj);
                 }
-                populateEditorPages(secKey, pagesArr);
+                populateEditorPages(secKey, pagesArr, marginsObj);
             } else {
                 emptyHint.classList.remove('hidden');
                 exactContainer.classList.add('hidden');
                 exactContainer.innerHTML = '';
                 pagesStack.classList.add('hidden');
                 pagesStack.innerHTML = '';
-                populateEditorPages(secKey, ['<div><br></div>']);
+                populateEditorPages(secKey, ['<div><br></div>'], marginsObj);
             }
             if (ev.fileNames && ev.fileNames[secKey] && hasContent) { fileBadge.textContent = `Файл: ${ev.fileNames[secKey]}`; fileBadge.classList.remove('hidden'); }
             else fileBadge.classList.add('hidden');
             resetSectionEditUI(secKey);
         }
 
-        function renderPagesStackHtml(pagesStack, pagesArr) {
+        function renderPagesStackHtml(pagesStack, pagesArr, marginsObj = DEFAULT_MARGINS) {
             if (!pagesStack) return;
+            const paddingCss = getMarginCssString(marginsObj);
             pagesStack.classList.remove('hidden');
             pagesStack.innerHTML = pagesArr.map((pHtml, idx) => `
                 <div class="word-page-wrapper">
-                    <div class="word-page-badge no-print"><span>${idx + 1}-бет • A4 форматы</span><span>210 × 297 мм</span></div>
-                    <div class="a4-word-sheet a4-word-continuous"><div class="rich-doc-display">${formatDocContentForDisplay(pHtml)}</div></div>
+                    <div class="word-page-badge no-print"><span>${idx + 1}-бет • A4 форматы (210 × 297 мм)</span><span>Жиек: ${marginsObj.top}/${marginsObj.right}/${marginsObj.bottom}/${marginsObj.left} мм</span></div>
+                    <div class="a4-word-sheet view-mode-sheet" style="padding: ${paddingCss};"><div class="rich-doc-display">${formatDocContentForDisplay(pHtml)}</div></div>
                 </div>
             `).join('');
         }
@@ -1704,6 +2296,7 @@
             if (ev.docxUrls) delete ev.docxUrls[secKey];
             ev[secKey] = '';
             delete ev[`${secKey}_pages`];
+            delete ev[`${secKey}_margins`];
             if (ev.rawDocxBuffers) delete ev.rawDocxBuffers[secKey];
             if (ev.fileNames) delete ev.fileNames[secKey];
             const saved = await saveEventToSupabase(ev);
@@ -1770,11 +2363,16 @@
             if (!ensureAdminAccess()) return;
             const ev = eventsData.find(item => item.id === currentEventId);
             if (!ev) return;
+            const marginsObj = getSectionMargins(ev, sec);
             const pagesArr = Array.isArray(ev[`${sec}_pages`]) && ev[`${sec}_pages`].length > 0 ? ev[`${sec}_pages`] : (ev[sec] ? [ev[sec]] : ['<div><br></div>']);
-            populateEditorPages(sec, pagesArr);
+            populateEditorPages(sec, pagesArr, marginsObj);
             document.getElementById(`view-wrapper-${sec}`)?.classList.add('hidden');
             document.getElementById(`edit-${sec}`)?.classList.remove('hidden');
-            document.getElementById(`editor-${sec}`)?.focus();
+            const firstEditor = document.getElementById(`editor-${sec}`);
+            if (firstEditor) {
+                firstEditor.focus();
+                checkAndAutoPaginateEditor(firstEditor, sec);
+            }
             lucide.createIcons();
         }
 
@@ -1787,6 +2385,12 @@
             const pagesHtml = collectEditorPagesHtml(sec);
             ev[`${sec}_pages`] = pagesHtml;
             ev[sec] = pagesHtml.join('<div style="page-break-before:always;"></div>');
+            ev[`${sec}_margins`] = {
+                top: Math.max(0, Math.min(60, Number(document.getElementById(`margin-top-${sec}`)?.value ?? 20))),
+                right: Math.max(0, Math.min(60, Number(document.getElementById(`margin-right-${sec}`)?.value ?? 15))),
+                bottom: Math.max(0, Math.min(60, Number(document.getElementById(`margin-bottom-${sec}`)?.value ?? 20))),
+                left: Math.max(0, Math.min(60, Number(document.getElementById(`margin-left-${sec}`)?.value ?? 25)))
+            };
             if (ev.rawDocxBuffers) delete ev.rawDocxBuffers[sec];
             if (ev.docxUrls) delete ev.docxUrls[sec];
             const saved = await saveEventToSupabase(ev);
@@ -1798,8 +2402,37 @@
             showToast("Өзгерістер ортақ базаға сақталды!");
         }
 
-        // ==================== WORD ҚҰРАЛДАР ТАҚТАСЫ ====================
+        // ==================== WORD ҚҰРАЛДАР ТАҚТАСЫ ЖӘНЕ ПАРАҚ ЖИЕКТЕРІ ====================
         function buildWordToolbarHTML(sectionKey) {
+            const marginControls = sectionKey !== 'mtb' ? `
+                <div class="pt-2 border-t border-slate-200 space-y-1.5">
+                    <span class="block text-[11px] font-extrabold text-brand-teal">Парақ жиектері (мм):</span>
+                    <div class="grid grid-cols-3 gap-1">
+                        <button type="button" onclick="setMarginPreset('${sectionKey}', 20, 15, 20, 25)" class="py-1 px-1.5 rounded-lg bg-white hover:bg-brand-teal hover:text-white border border-slate-300 text-[10px] font-bold cursor-pointer">Қалыпты</button>
+                        <button type="button" onclick="setMarginPreset('${sectionKey}', 10, 10, 10, 10)" class="py-1 px-1.5 rounded-lg bg-white hover:bg-brand-teal hover:text-white border border-slate-300 text-[10px] font-bold cursor-pointer">Тар (10мм)</button>
+                        <button type="button" onclick="setMarginPreset('${sectionKey}', 5, 5, 5, 5)" class="py-1 px-1.5 rounded-lg bg-white hover:bg-brand-teal hover:text-white border border-slate-300 text-[10px] font-bold cursor-pointer">Кіші (5мм)</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5 text-[10px] font-bold text-slate-700">
+                        <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border border-slate-300">
+                            <span>Жоғары:</span>
+                            <input type="number" id="margin-top-${sectionKey}" min="0" max="60" value="20" onchange="applyMarginsToEditorSheets('${sectionKey}')" class="w-11 text-right font-extrabold text-brand-teal focus:outline-none">
+                        </label>
+                        <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border border-slate-300">
+                            <span>Төмен:</span>
+                            <input type="number" id="margin-bottom-${sectionKey}" min="0" max="60" value="20" onchange="applyMarginsToEditorSheets('${sectionKey}')" class="w-11 text-right font-extrabold text-brand-teal focus:outline-none">
+                        </label>
+                        <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border border-slate-300">
+                            <span>Сол жақ:</span>
+                            <input type="number" id="margin-left-${sectionKey}" min="0" max="60" value="25" onchange="applyMarginsToEditorSheets('${sectionKey}')" class="w-11 text-right font-extrabold text-brand-teal focus:outline-none">
+                        </label>
+                        <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border border-slate-300">
+                            <span>Оң жақ:</span>
+                            <input type="number" id="margin-right-${sectionKey}" min="0" max="60" value="15" onchange="applyMarginsToEditorSheets('${sectionKey}')" class="w-11 text-right font-extrabold text-brand-teal focus:outline-none">
+                        </label>
+                    </div>
+                </div>
+            ` : '';
+
             return `
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2 select-none">
                     <div class="grid grid-cols-12 gap-1.5">
@@ -1807,7 +2440,7 @@
                             <option value="Times New Roman" selected>Times New Roman</option><option value="Arial">Arial</option><option value="Montserrat">Montserrat</option>
                         </select>
                         <select onchange="applyCustomFontSize('${sectionKey}', this.value)" class="col-span-5 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">
-                            <option value="">Өлшемі</option><option value="12pt">12 pt</option><option value="14pt" selected>14 pt</option><option value="16pt">16 pt</option><option value="18pt">18 pt</option><option value="22pt">22 pt</option>
+                            <option value="">Өлшемі</option><option value="11pt">11 pt</option><option value="12pt">12 pt</option><option value="14pt" selected>14 pt</option><option value="16pt">16 pt</option><option value="18pt">18 pt</option><option value="22pt">22 pt</option>
                         </select>
                     </div>
                     <div class="flex flex-wrap items-center gap-1">
@@ -1823,6 +2456,7 @@
                         <button type="button" onmousedown="event.preventDefault(); openInsertTableModal('${sectionKey}')" class="py-1.5 px-2 rounded-lg bg-brand-teal text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"><i data-lucide="table" class="w-3.5 h-3.5 text-brand-gold"></i> Кесте</button>
                         <button type="button" onmousedown="event.preventDefault(); triggerRichImageUpload('${sectionKey}')" class="py-1.5 px-2 rounded-lg bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"><i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Сурет</button>
                     </div>
+                    ${marginControls}
                 </div>
             `;
         }
@@ -1849,6 +2483,7 @@
             if (!editor) return;
             editor.focus();
             document.execCommand(command, false, value);
+            if (sectionKey !== 'mtb') checkAndAutoPaginateEditor(editor, sectionKey);
         }
 
         function applyCustomFontSize(sectionKey, sizePt) {
@@ -1863,6 +2498,7 @@
                 span.innerHTML = el.innerHTML;
                 el.replaceWith(span);
             });
+            if (sectionKey !== 'mtb') checkAndAutoPaginateEditor(editor, sectionKey);
         }
 
         function openInsertTableModal(sectionKey) {
@@ -1876,19 +2512,20 @@
             const rows = parseInt(document.getElementById('tbl-rows-count').value, 10) || 3;
             const cols = parseInt(document.getElementById('tbl-cols-count').value, 10) || 3;
             const hasHeader = document.getElementById('tbl-has-header').checked;
-            let html = '<table style="width:100%; border-collapse:collapse; margin:10pt 0;">';
+            let html = '<table style="width:100%; border-collapse:collapse; margin:8pt 0;">';
             for (let r = 0; r < rows; r++) {
                 html += '<tr>';
-            for (let c = 0; c < cols; c++) html += (r === 0 && hasHeader) ? '<th contenteditable="true" style="border:1pt solid #000; padding:5pt; background:#f8fafc;"><br></th>' : '<td contenteditable="true" style="border:1pt solid #000; padding:5pt;"><br></td>';
+                for (let c = 0; c < cols; c++) html += (r === 0 && hasHeader) ? '<th contenteditable="true" style="border:1pt solid #000; padding:4pt; background:#f8fafc;"><br></th>' : '<td contenteditable="true" style="border:1pt solid #000; padding:4pt;"><br></td>';
                 html += '</tr>';
             }
-            html += '</table><p><br></p>';
+            html += '</table><div><br></div>';
             closeInsertTableModal();
             const editor = getActiveTargetEditor(activeRichSection);
             if (!editor) return;
             editor.focus();
             if (savedSelectionRange) { const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(savedSelectionRange); }
             document.execCommand('insertHTML', false, html);
+            if (activeRichSection !== 'mtb') checkAndAutoPaginateEditor(editor, activeRichSection);
         }
 
         function triggerRichImageUpload(sectionKey) {
@@ -1914,7 +2551,8 @@
                 const range = window.getSelection().rangeCount > 0 ? window.getSelection().getRangeAt(0) : null;
                 if (range && editor.contains(range.commonAncestorContainer)) { range.deleteContents(); range.insertNode(box); }
                 else editor.appendChild(box);
-                showToast("Сурет қосылды!");
+                if (activeRichSection !== 'mtb') checkAndAutoPaginateEditor(editor, activeRichSection);
+                showToast("Сурет қосылды! Мышкамен іліп алып кез келген бағытқа жылжытыңыз.");
             };
             reader.readAsDataURL(file);
         }
@@ -1939,7 +2577,8 @@
             }
             const bodyHtml = getCleanPrintableOrWordHtml(sec);
             if (!bodyHtml || !bodyHtml.trim()) { showToast("Word-қа жүктеу үшін құжат бос болмауы керек."); return; }
-            downloadWordHtml(bodyHtml, `${label}_${ev.date}.doc`, false);
+            const m = getSectionMargins(ev, sec);
+            downloadWordHtml(bodyHtml, `${label}_${ev.date}.doc`, false, m);
         }
 
         function exportFullEventToWord() {
@@ -1950,12 +2589,13 @@
             downloadWordHtml(parts.join('<br clear="all" style="page-break-before:always">'), `Құжаттар_${ev.date}.doc`, false);
         }
 
-        function downloadWordHtml(innerHtml, filename, isLandscape = false) {
+        function downloadWordHtml(innerHtml, filename, isLandscape = false, marginsObj = DEFAULT_MARGINS) {
             const cleanBody = sanitizeHtmlForWordExport(innerHtml);
+            const m = marginsObj || DEFAULT_MARGINS;
             const pageCss = isLandscape
-                ? '@page Section1 { size: 29.7cm 21.0cm; mso-page-orientation: landscape; margin: 1.2cm 1.2cm 1.2cm 1.2cm; } div.Section1 { page: Section1; }'
-                : '@page Section1 { size: 21.0cm 29.7cm; mso-page-orientation: portrait; margin: 1.8cm 1.8cm 1.8cm 2.2cm; } div.Section1 { page: Section1; }';
-            const docSource = `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${escapeHtml(filename)}</title><style>${pageCss}body { font-family: "Times New Roman", Times, serif; font-size: 13.5pt; line-height: 1.45; color: #000000; }table { border-collapse: collapse; width: 100%; }td, th { border: 1pt solid #000000; padding: 5pt 7pt; vertical-align: top; }p, div { margin: 0 0 6pt 0; }img { max-width: 100%; height: auto; }</style></head><body><div class="Section1">${cleanBody}</div></body></html>`;
+                ? `@page Section1 { size: 29.7cm 21.0cm; mso-page-orientation: landscape; margin: 1.2cm 1.2cm 1.2cm 1.2cm; } div.Section1 { page: Section1; }`
+                : `@page Section1 { size: 21.0cm 29.7cm; mso-page-orientation: portrait; margin: ${m.top}mm ${m.right}mm ${m.bottom}mm ${m.left}mm; } div.Section1 { page: Section1; }`;
+            const docSource = `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${escapeHtml(filename)}</title><style>${pageCss}body { font-family: "Times New Roman", Times, serif; font-size: 14pt; line-height: 1.45; color: #000000; }table { border-collapse: collapse; width: 100%; }td, th { border: 1pt solid #000000; padding: 5pt 7pt; vertical-align: top; }p, div { margin: 0 0 6pt 0; }img { max-width: 100%; height: auto; }</style></head><body><div class="Section1">${cleanBody}</div></body></html>`;
             const blob = new Blob(['\ufeff', docSource], { type: 'application/msword;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -2315,7 +2955,11 @@
             const viewEl = document.getElementById('mtb-main-view-content');
             const editorEl = document.getElementById('mtb-main-editor');
             if (viewEl) viewEl.innerHTML = formatDocContentForDisplay(currentMtbHtml);
-            if (editorEl) { editorEl.innerHTML = formatDocContentForEditor(currentMtbHtml); enhanceEditorImages(editorEl); }
+            if (editorEl) {
+                editorEl.innerHTML = formatDocContentForEditor(currentMtbHtml);
+                enhanceEditorImages(editorEl);
+                bindEditorAutoPagination(editorEl, 'mtb');
+            }
         }
 
         function toggleMtbMainEdit() {
@@ -2325,6 +2969,7 @@
             const editorEl = document.getElementById('mtb-main-editor');
             editorEl.innerHTML = formatDocContentForEditor(currentMtbHtml);
             enhanceEditorImages(editorEl);
+            bindEditorAutoPagination(editorEl, 'mtb');
             editorEl.focus();
             lucide.createIcons();
         }
