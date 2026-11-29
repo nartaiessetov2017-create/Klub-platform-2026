@@ -94,16 +94,20 @@
             line-height: 1.45;
             position: relative;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            cursor: text;
         }
         .a4-word-sheet.view-mode-sheet {
             height: auto;
             min-height: 297mm;
             overflow: visible;
+            cursor: default;
         }
         .rich-doc-display, .rich-editor-area {
             width: 100%;
-            height: 100%;
-            min-height: 100%;
+            flex: 1;
+            min-height: 245mm;
             font-family: "Times New Roman", Times, serif;
             font-size: 14pt;
             line-height: 1.45;
@@ -112,6 +116,13 @@
             word-wrap: break-word;
             overflow-wrap: break-word;
             position: relative;
+            cursor: text;
+        }
+        .rich-editor-area:empty::before {
+            content: "Осы ақ параққа мәтін жазыңыз немесе Word-тан көшіріп қойыңыз (Ctrl+V)...";
+            color: #94a3b8;
+            font-style: italic;
+            pointer-events: none;
         }
         .rich-doc-display table, .rich-editor-area table {
             width: 100%;
@@ -1349,7 +1360,7 @@
                 const { error } = await sb.from('documents').update(payload).eq('id', currentFbRowId);
                 if (error) { showToast("Сақтау қатесі: " + error.message); return; }
             } else {
-                const { data, error } = await sb.from('documents').insert([payload]).select('id,title,category,doc_date,content');
+                const { data, error } = await sb.from('documents').insert([payload]).select();
                 if (error) { showToast("Сақтау қатесі: " + error.message); return; }
                 if (data && data[0]) currentFbRowId = data[0].id;
             }
@@ -1404,7 +1415,7 @@
                 const { error } = await sb.from('documents').update(payload).eq('id', ev._supaRowId);
                 if (error) { console.error("Event update қатесі:", error); showToast("Базаға жаңарту қатесі: " + error.message); return false; }
             } else {
-                const { data, error } = await sb.from('documents').insert([payload]).select('id,title,category,doc_date,content');
+                const { data, error } = await sb.from('documents').insert([payload]).select();
                 if (error) { console.error("Event insert қатесі:", error); showToast("Базаға сақтау қатесі: " + error.message); return false; }
                 if (data && data[0]) ev._supaRowId = data[0].id;
             }
@@ -1420,7 +1431,7 @@
                 const { error } = await sb.from('documents').update(payload).eq('id', currentMtbRowId);
                 if (error) { showToast("МТБ сақтау қатесі: " + error.message); return false; }
             } else {
-                const { data, error } = await sb.from('documents').insert([payload]).select('id,title,category,doc_date,content');
+                const { data, error } = await sb.from('documents').insert([payload]).select();
                 if (error) { showToast("МТБ сақтау қатесі: " + error.message); return false; }
                 if (data && data[0]) currentMtbRowId = data[0].id;
             }
@@ -1430,7 +1441,7 @@
         async function syncAllFromSupabase(showNotify = false) {
             if (!sb) return;
             try {
-                const { data, error } = await sb.from('documents').select('id,title,category,doc_date,content').order('doc_date', { ascending: true });
+                const { data, error } = await sb.from('documents').select('id,title,category,doc_date,content').order('created_at', { ascending: true });
                 let rows = data;
                 if (error) {
                     const fallback = await sb.from('documents').select('id,title,category,doc_date,content');
@@ -1726,6 +1737,12 @@
 
         let activeDragState = null;
         document.addEventListener('mousedown', (e) => {
+            const sheet = e.target.closest('.a4-word-sheet');
+            if (sheet && !e.target.closest('.resizable-img-box') && !e.target.closest('.rich-editor-area')) {
+                const ed = sheet.querySelector('.rich-editor-area');
+                if (ed) setTimeout(() => ed.focus(), 0);
+            }
+
             const editorArea = e.target.closest('.rich-editor-area');
             if (!e.target.closest('.resizable-img-box')) {
                 document.querySelectorAll('.resizable-img-box.selected').forEach(b => b.classList.remove('selected'));
@@ -1878,6 +1895,14 @@
             });
         }
 
+        function getEditorMaxInnerHeightPx(sheetEl) {
+            if (!sheetEl) return 960;
+            const cs = window.getComputedStyle(sheetEl);
+            const pt = parseFloat(cs.paddingTop) || 0;
+            const pb = parseFloat(cs.paddingBottom) || 0;
+            return Math.max(400, sheetEl.clientHeight - pt - pb);
+        }
+
         function checkAndAutoPaginateEditor(startArea, secKey) {
             if (isPaginatingLock || !startArea || !secKey || secKey === 'mtb') return;
             const container = document.getElementById(`editor-pages-container-${secKey}`);
@@ -1890,7 +1915,10 @@
 
                 while (currentArea && safetyCounter < 25) {
                     safetyCounter++;
-                    if (currentArea.scrollHeight <= currentArea.clientHeight + 2) {
+                    const sheetEl = currentArea.closest('.a4-word-sheet');
+                    const maxAllowedH = getEditorMaxInnerHeightPx(sheetEl);
+
+                    if (currentArea.scrollHeight <= maxAllowedH + 2) {
                         currentArea = currentArea.closest('.word-page-wrapper')?.nextElementSibling?.querySelector('.rich-editor-area');
                         continue;
                     }
@@ -1909,7 +1937,7 @@
                     const curWrapper = currentArea.closest('.word-page-wrapper');
                     let nextWrapper = curWrapper?.nextElementSibling;
                     if (!nextWrapper) {
-                        nextWrapper = createNewEditorPageWrapper(secKey, curWrapper.querySelector('.a4-word-sheet')?.style.padding || '');
+                        nextWrapper = createNewEditorPageWrapper(secKey, sheetEl?.style.padding || '');
                         container.appendChild(nextWrapper);
                         renumberEditorPageBadges(secKey);
                     }
@@ -1917,7 +1945,7 @@
 
                     const activeBefore = document.activeElement === currentArea;
                     let movedAny = false;
-                    while (currentArea.scrollHeight > currentArea.clientHeight + 2 && currentArea.childNodes.length > 1) {
+                    while (currentArea.scrollHeight > maxAllowedH + 2 && currentArea.childNodes.length > 1) {
                         const lastNode = currentArea.lastChild;
                         if (!lastNode) break;
                         nextArea.insertBefore(lastNode, nextArea.firstChild);
@@ -2012,6 +2040,11 @@
                     </div>
                 </div>
             `).join('');
+
+            CLEAN_SECTIONS.forEach(sec => {
+                const firstArea = document.getElementById(`editor-${sec.key}`);
+                if (firstArea) bindEditorAutoPagination(firstArea, sec.key);
+            });
         }
 
         function appendNewWordPageInEditor(secKey) {
@@ -2019,7 +2052,7 @@
             if (!container) return;
             const firstSheet = container.querySelector('.a4-word-sheet');
             const wrapper = createNewEditorPageWrapper(secKey, firstSheet ? firstSheet.style.padding : '20mm 15mm 20mm 25mm');
-            wrapper.querySelector('.rich-editor-area').innerHTML = '<div><br></div>';
+            wrapper.querySelector('.rich-editor-area').innerHTML = '';
             container.appendChild(wrapper);
             renumberEditorPageBadges(secKey);
             wrapper.querySelector('.rich-editor-area')?.focus();
@@ -2046,7 +2079,7 @@
             if (!container) return;
             const paddingCss = getMarginCssString(marginsObj);
             syncMarginInputsUI(secKey, marginsObj);
-            const list = (Array.isArray(pagesArray) && pagesArray.length > 0) ? pagesArray : ['<div><br></div>'];
+            const list = (Array.isArray(pagesArray) && pagesArray.length > 0) ? pagesArray : [''];
             container.innerHTML = list.map((pageHtml, idx) => `
                 <div class="word-page-wrapper" data-page-index="${idx + 1}">
                     <div class="word-page-badge">
@@ -2262,7 +2295,7 @@
                 exactContainer.innerHTML = '';
                 pagesStack.classList.add('hidden');
                 pagesStack.innerHTML = '';
-                populateEditorPages(secKey, ['<div><br></div>'], marginsObj);
+                populateEditorPages(secKey, [''], marginsObj);
             }
             if (ev.fileNames && ev.fileNames[secKey] && hasContent) { fileBadge.textContent = `Файл: ${ev.fileNames[secKey]}`; fileBadge.classList.remove('hidden'); }
             else fileBadge.classList.add('hidden');
@@ -2357,14 +2390,16 @@
             const ev = eventsData.find(item => item.id === currentEventId);
             if (!ev) return;
             const marginsObj = getSectionMargins(ev, sec);
-            const pagesArr = Array.isArray(ev[`${sec}_pages`]) && ev[`${sec}_pages`].length > 0 ? ev[`${sec}_pages`] : (ev[sec] ? [ev[sec]] : ['<div><br></div>']);
+            const pagesArr = Array.isArray(ev[`${sec}_pages`]) && ev[`${sec}_pages`].length > 0 ? ev[`${sec}_pages`] : (ev[sec] ? [ev[sec]] : ['']);
             populateEditorPages(sec, pagesArr, marginsObj);
             document.getElementById(`view-wrapper-${sec}`)?.classList.add('hidden');
             document.getElementById(`edit-${sec}`)?.classList.remove('hidden');
             const firstEditor = document.getElementById(`editor-${sec}`);
             if (firstEditor) {
-                firstEditor.focus();
-                checkAndAutoPaginateEditor(firstEditor, sec);
+                setTimeout(() => {
+                    firstEditor.focus();
+                    checkAndAutoPaginateEditor(firstEditor, sec);
+                }, 40);
             }
             lucide.createIcons();
         }
@@ -2823,7 +2858,7 @@
             const { data, error } = await sb.from('documents').insert([{
                 title: docTitle, category: 'club_pdf', doc_date: new Date().toISOString().slice(0, 10),
                 content: { clubId: currentClubId, section: currentClubSection || 'plan', docTitle, fileName: file.name, fileUrl: uploaded.publicUrl, storagePath: uploaded.storagePath }
-            }]).select('id,title,category,doc_date,content');
+            }]).select();
             if (error) {
                 console.error("Club PDF insert қатесі:", error);
                 showToast("Базаға сақтау қатесі: " + error.message);
@@ -3051,7 +3086,7 @@
             const { data, error } = await sb.from('documents').insert([{
                 title: docTitle, category: 'paid_pdf', doc_date: new Date().toISOString().slice(0, 10),
                 content: { docTitle, fileName: file.name, orientation: 'landscape', fileUrl: uploaded.publicUrl, storagePath: uploaded.storagePath }
-            }]).select('id,title,category,doc_date,content');
+            }]).select();
             if (error) {
                 console.error("Paid PDF insert қатесі:", error);
                 showToast("Базаға сақтау қатесі: " + error.message);
@@ -3171,7 +3206,7 @@
             const { data, error } = await sb.from('documents').insert([{
                 title: docTitle, category: 'staff_pdf', doc_date: new Date().toISOString().slice(0, 10),
                 content: { staffId: currentStaffId, docTitle, fileName: file.name, fileUrl: uploaded.publicUrl, storagePath: uploaded.storagePath }
-            }]).select('id,title,category,doc_date,content');
+            }]).select();
             if (error) {
                 console.error("Staff PDF insert қатесі:", error);
                 showToast("Базаға сақтау қатесі: " + error.message);
@@ -3339,9 +3374,9 @@
         }
 
         function formatDocContentForEditor(text) {
-            if (!text) return '<div><br></div>';
+            if (!text) return '';
             const raw = String(text).trim();
-            if (!raw) return '<div><br></div>';
+            if (!raw || raw === '<br>' || raw === '<div><br></div>') return '';
             if (/<(p|div|br|b|strong|i|em|u|span|table|tbody|thead|tr|td|th|ul|ol|li|img|h[1-6]|font|section|article)\b[^>]*>/i.test(raw)) return sanitizeRichHtml(raw);
             return raw.split('\n').map(line => `<div>${line ? escapeHtml(line) : '<br>'}</div>`).join('');
         }
