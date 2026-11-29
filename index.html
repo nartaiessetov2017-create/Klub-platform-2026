@@ -1430,7 +1430,7 @@
         async function syncAllFromSupabase(showNotify = false) {
             if (!sb) return;
             try {
-                const { data, error } = await sb.from('documents').select('id,title,category,doc_date,content').order('created_at', { ascending: true });
+                const { data, error } = await sb.from('documents').select('id,title,category,doc_date,content').order('doc_date', { ascending: true });
                 let rows = data;
                 if (error) {
                     const fallback = await sb.from('documents').select('id,title,category,doc_date,content');
