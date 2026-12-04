@@ -1227,16 +1227,24 @@
                 rows = rows || [];
 
    const mergedMap = new Map();
-                DEFAULT_EVENTS.forEach(defEv => mergedMap.set(Number(defEv.id), { ...defEv, originalTitle: defEv.title }));
-                rows.filter(r => r.category === 'annual_event' || r.category === 'annual-plan').forEach(row => {
+                DEFAULT_EVENTS.forEach(defEv => mergedMap.set(String(defEv.id), { ...defEv, originalTitle: defEv.title }));
+                rows.filter(r => r.category === 'annual_event' || r.category === 'annual-plan').forEach((row, idx) => {
                     const c = row.content || {};
-                    const evId = Number(c.id || row.id);
-                    if (evId) {
-                        const existing = mergedMap.get(evId) || {};
-                        mergedMap.set(evId, { ...existing, ...c, title: c.title || row.title || existing.title, id: evId, _supaRowId: row.id });
-                    }
+                    const rawId = c.id || row.id || ('legacy_' + idx);
+                    const evId = String(rawId);
+                    const existing = mergedMap.get(evId) || {};
+                    mergedMap.set(evId, {
+                        ...existing,
+                        ...c,
+                        id: rawId,
+                        title: c.title || row.title || existing.title || 'Құжат',
+                        date: c.date || row.doc_date || existing.date || '2026-01-01',
+                        quarter: c.quarter || existing.quarter || activeQuarter || 1,
+                        month: c.month || existing.month || 1,
+                        _supaRowId: row.id
+                    });
                 });
-                eventsData = Array.from(mergedMap.values()).sort((a, b) => a.id - b.id);
+                eventsData = Array.from(mergedMap.values());
 
                 const mtbRows = rows.filter(r => r.category === 'mtb_passport');
                 if (mtbRows.length > 0) {
