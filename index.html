@@ -129,6 +129,48 @@
             .resizable-img-box { border: none !important; position: static !important; left: auto !important; top: auto !important; }
             #printable-area .mtb-landscape-sheet { box-shadow: none !important; border: none !important; max-width: none !important; width: 100% !important; min-height: auto !important; padding: 6mm !important; }
         }
+/* Word Ribbon және A4 парақ жақсартулары */
+.word-ribbon-bar {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 8px 12px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    max-width: 210mm;
+    margin: 0 auto 14px auto;
+}
+.word-ruler-bar {
+    width: 100%;
+    max-width: 210mm;
+    height: 22px;
+    margin: 0 auto 6px auto;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18mm;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    color: #64748b;
+    user-select: none;
+}
+.word-status-footer {
+    max-width: 210mm;
+    margin: 10px auto 0 auto;
+    background: #0F4C5C;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 6px 14px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
     </style>
 </head>
 <body class="bg-brand-cream text-slate-800 min-h-screen flex flex-col">
@@ -530,7 +572,7 @@
     <div id="add-event-modal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-3xl border-2 border-brand-gold shadow-2xl w-full max-w-lg overflow-hidden">
             <div class="bg-brand-teal text-white px-6 py-4 flex items-center justify-between">
-                <h3 class="text-lg font-extrabold flex items-center gap-2"><i id="event-modal-icon" data-lucide="calendar-plus" class="w-5 h-5 text-brand-gold"></i><span id="event-modal-title">2026 жылғы жоспарға жаңа шара қосу</span></h3>
+                <h3 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="calendar-plus" class="w-5 h-5 text-brand-gold"></i><span>2026 жылғы жоспарға жаңа шара қосу</span></h3>
                 <button type="button" onclick="closeAddEventModal()" class="text-slate-200 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form onsubmit="handleCreateEvent(event)" class="p-6 space-y-4">
@@ -559,7 +601,7 @@
                 </div>
                 <div class="pt-3 flex justify-end gap-2">
                     <button type="button" onclick="closeAddEventModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold cursor-pointer">Бас тарту</button>
-                    <button id="event-modal-submit" type="submit" class="px-5 py-2 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-sm font-bold shadow cursor-pointer">Сақтау</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-sm font-bold shadow cursor-pointer">Сақтау</button>
                 </div>
             </form>
         </div>
@@ -1026,7 +1068,7 @@
             { id: 23, quarter: 3, month: 'Қыркүйек', title: 'Тілдер мерекесіне орай «Тіл тағдыры ел тағдыры» атты тақырыптық кеш', date: '05.09.2026', time: '15:00' },
             { id: 24, quarter: 3, month: 'Қыркүйек', title: 'Еңбек күніне арналған «Еңбектің наны тәтті» атты ауыл үлкендеріне арналған концерт', date: '26.09.2026', time: '15:00' },
             { id: 25, quarter: 4, month: 'Қазан', title: '«1 қазан - Қарттар күні» мерекесіне орай «Қарттарым - асыл қазынам» атты мерекелік концерт', date: '01.10.2026', time: '14:00' },
-            { id: 26, quarter: 4, month: 'Қазан', title: 'Ерекше балаларға арналған «Мейірімді жүрек» атты қайырымдылық шарасы', date: '15.10.2026', time: '14:00' },
+            { id: 26, quarter: 4, month: 'Қазан', title: 'Сыбайлас жемқорлыққа қарсы күрес аясында  "Сыбайластық - қоғам дерті" атты дөңгелек үстел', date: '15.10.2026', time: '14:00' },
             { id: 27, quarter: 4, month: 'Қазан', title: 'Республика күніне арналған «Тәуелсіздік пен Республика - егемен елдің қос тірегі» атты мерекелік концерт', date: '24.10.2026', time: '15:00' },
             { id: 28, quarter: 4, month: 'Қараша', title: '«Тәжі палуан - аңыз адам» атты жыр кеші', date: '13.11.2026', time: '16:00' },
             { id: 29, quarter: 4, month: 'Қараша', title: 'Кинорежиссер Сатыбалды Нарымбетовтың 80 жылдығына арналған «Мұстафа Шоқай» фильмін көрсету', date: '18.11.2026', time: '16:00' },
@@ -1061,7 +1103,6 @@
         let savedSelectionRange = null;
         let currentMtbHtml = DEFAULT_MTB_LANDSCAPE_HTML;
         let currentMtbRowId = null;
-        let editingEventId = null;
 
         const DEFAULT_FB_URL = "https://www.facebook.com/search/top?q=%D0%96%D0%B0%D2%A3%D0%B0%D2%9B%D2%B1%D1%80%D1%8B%D0%BB%D1%8B%D1%81%20%D0%B0%D1%83%D1%8B%D0%BB%D0%B4%D1%8B%D2%9B%20%D0%BA%D0%BB%D1%83%D0%B1%D1%8B";
         let currentFbUrl = DEFAULT_FB_URL;
@@ -1226,25 +1267,17 @@
                 }
                 rows = rows || [];
 
-   const mergedMap = new Map();
-                DEFAULT_EVENTS.forEach(defEv => mergedMap.set(String(defEv.id), { ...defEv, originalTitle: defEv.title }));
-                rows.filter(r => r.category === 'annual_event' || r.category === 'annual-plan').forEach((row, idx) => {
+                const mergedMap = new Map();
+                DEFAULT_EVENTS.forEach(defEv => mergedMap.set(Number(defEv.id), { ...defEv, originalTitle: defEv.title }));
+                rows.filter(r => r.category === 'annual_event').forEach(row => {
                     const c = row.content || {};
-                    const rawId = c.id || row.id || ('legacy_' + idx);
-                    const evId = String(rawId);
-                    const existing = mergedMap.get(evId) || {};
-                    mergedMap.set(evId, {
-                        ...existing,
-                        ...c,
-                        id: rawId,
-                        title: c.title || row.title || existing.title || 'Құжат',
-                        date: c.date || row.doc_date || existing.date || '2026-01-01',
-                        quarter: c.quarter || existing.quarter || activeQuarter || 1,
-                        month: c.month || existing.month || 1,
-                        _supaRowId: row.id
-                    });
+                    const evId = Number(c.id);
+                    if (evId) {
+                        const existing = mergedMap.get(evId) || {};
+                        mergedMap.set(evId, { ...existing, ...c, id: evId, _supaRowId: row.id });
+                    }
                 });
-                eventsData = Array.from(mergedMap.values());
+                eventsData = Array.from(mergedMap.values()).sort((a, b) => a.id - b.id);
 
                 const mtbRows = rows.filter(r => r.category === 'mtb_passport');
                 if (mtbRows.length > 0) {
@@ -1410,7 +1443,7 @@
         document.addEventListener('mouseup', () => { if (activeDragState) activeDragState = null; });
 
         // ==================== WORD СИЯҚТЫ ТІЗБЕКТЕЛГЕН АҚ ПАРАҚТАР UI ====================
-        function buildCleanWordSectionsDOM() {
+       function buildCleanWordSectionsDOM() {
             const container = document.getElementById('clean-word-sections-container');
             container.innerHTML = CLEAN_SECTIONS.map(sec => `
                 <div id="doc-content-${sec.key}" class="doc-pane space-y-4 hidden">
@@ -1421,53 +1454,62 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="button" onclick="triggerUploadDocFromPC('${sec.key}')" class="admin-only px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs cursor-pointer transition"><i data-lucide="folder-up" class="w-4 h-4"></i> Word (.docx) жүктеу</button>
-                            <button type="button" onclick="toggleSectionEdit('${sec.key}')" class="admin-only px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Өзгерту / Жазу</button>
+                            <button type="button" onclick="toggleSectionEdit('${sec.key}')" class="admin-only px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Word-та жазу / Өзгерту</button>
                             <button type="button" onclick="clearCleanSection('${sec.key}')" title="Парақты тазарту" class="admin-only px-3.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1 cursor-pointer transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Тазарту</button>
                             <button type="button" onclick="exportSingleSectionToWord('${sec.key}', '${sec.label}')" class="px-3.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"><i data-lucide="file-down" class="w-3.5 h-3.5"></i> Word (.doc)</button>
                             <button type="button" onclick="printCleanSection('${sec.key}')" class="px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Басып шығару</button>
                         </div>
                     </div>
+
                     <div id="view-wrapper-${sec.key}" class="word-pages-workspace">
                         <div id="empty-hint-${sec.key}" class="a4-word-sheet no-print flex flex-col items-center justify-center text-center py-24 px-6">
                             <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center mb-3"><i data-lucide="file-text" class="w-7 h-7"></i></div>
-                            <h4 class="text-base font-extrabold text-slate-800">«${sec.label}» парағы әзірге толтырылмаған</h4>
-                            <p class="text-xs sm:text-sm text-slate-500 max-w-md mt-1 mb-5">Бұл бөлімге құжатты тек клуб әкімшісі жүктей алады.</p>
+                            <h4 class="text-base font-extrabold text-slate-800">«${sec.label}» парағы әзірге бос</h4>
+                            <p class="text-xs sm:text-sm text-slate-500 max-w-md mt-1 mb-5">Мәтін жазу үшін жоғарыдан «Әкімші кіруі» арқылы кіріп, Word редакторын ашыңыз.</p>
                             <div class="admin-only flex flex-wrap items-center justify-center gap-2.5">
-                                <button type="button" onclick="triggerUploadDocFromPC('${sec.key}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow cursor-pointer"><i data-lucide="folder-up" class="w-4 h-4"></i> Компьютерден Word (.docx) таңдау</button>
-                                <button type="button" onclick="toggleSectionEdit('${sec.key}')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer"><i data-lucide="edit-3" class="w-4 h-4"></i> Қолмен жазу</button>
+                                <button type="button" onclick="toggleSectionEdit('${sec.key}')" class="px-5 py-2.5 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow cursor-pointer"><i data-lucide="edit-3" class="w-4 h-4 text-brand-gold"></i> Ақ парақта Word редактормен жазу</button>
+                                <button type="button" onclick="triggerUploadDocFromPC('${sec.key}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow cursor-pointer"><i data-lucide="folder-up" class="w-4 h-4"></i> Компьютерден .docx жүктеу</button>
                             </div>
                         </div>
                         <div id="docx-exact-view-${sec.key}" class="docx-exact-container hidden w-full"></div>
                         <div id="pages-stack-${sec.key}" class="word-pages-workspace hidden"></div>
                     </div>
-                    <div id="edit-${sec.key}" class="hidden flex flex-col lg:flex-row items-start gap-4 max-w-[1400px] mx-auto">
-                        <aside class="w-full lg:w-72 shrink-0 lg:sticky lg:top-0 bg-white rounded-2xl border-2 border-brand-teal shadow-lg p-3.5 space-y-3">
-                            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                                <span class="text-xs font-extrabold uppercase text-brand-teal">${sec.label} — Өңдеу</span>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Word</span>
-                            </div>
-                            <div id="toolbar-slot-${sec.key}"></div>
-                            <div class="pt-2 border-t border-slate-200 grid grid-cols-2 gap-2">
-                                <button type="button" onclick="cancelSectionEdit('${sec.key}')" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-700 cursor-pointer">Бас тарту</button>
-                                <button type="button" onclick="saveSectionEdit('${sec.key}')" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow cursor-pointer flex items-center justify-center gap-1"><i data-lucide="check" class="w-4 h-4"></i> Сақтау</button>
-                            </div>
-                        </aside>
-                        <div class="flex-1 w-full min-w-0 flex flex-col items-center gap-5">
-                            <div id="editor-pages-container-${sec.key}" class="word-pages-workspace w-full">
-                                <div class="word-page-wrapper" data-page-index="1">
-                                    <div class="word-page-badge"><span>1-бет (A4 форматы)</span><span>210 × 297 мм</span></div>
-                                    <div class="a4-word-sheet a4-word-continuous border-2 border-brand-teal/70 shadow-xl"><div id="editor-${sec.key}" contenteditable="true" class="rich-editor-area min-h-[255mm]"></div></div>
+
+                    <!-- ТОЛЫҚ WORD РЕДАКТОР АЙМАҒЫ -->
+                    <div id="edit-${sec.key}" class="hidden w-full flex flex-col items-center">
+                        <!-- Жоғарғы Word Ribbon құралдар панелі -->
+                        <div id="toolbar-slot-${sec.key}" class="w-full"></div>
+
+                        <!-- Көлденең Word сызғышы (Ruler) -->
+                        <div class="word-ruler-bar">
+                            <span>0 см</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span><span>14</span><span>16</span><span>18</span><span>21 см</span>
+                        </div>
+
+                        <!-- A4 Word парақтары -->
+                        <div id="editor-pages-container-${sec.key}" class="word-pages-workspace w-full">
+                            <div class="word-page-wrapper" data-page-index="1">
+                                <div class="word-page-badge"><span>1-бет (A4 Word парағы)</span><span>210 × 297 мм</span></div>
+                                <div class="a4-word-sheet a4-word-continuous border-2 border-brand-teal/70 shadow-xl">
+                                    <div id="editor-${sec.key}" contenteditable="true" class="rich-editor-area min-h-[255mm]"></div>
                                 </div>
                             </div>
-                            <button type="button" onclick="appendNewWordPageInEditor('${sec.key}')" class="px-5 py-2.5 rounded-xl bg-white hover:bg-brand-cream text-brand-teal border-2 border-dashed border-brand-teal text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow cursor-pointer transition">
-                                <i data-lucide="file-plus-2" class="w-4 h-4 text-brand-gold"></i><span>+ Астынан жаңа А4 парақ ашу</span>
-                            </button>
+                        </div>
+
+                        <!-- Төменгі басқару және Word статус жолағы -->
+                        <div class="word-status-footer w-full flex-wrap gap-2">
+                            <div class="flex items-center gap-3">
+                                <span>Формат: <b>A4 (Times New Roman, 14pt)</b></span>
+                                <button type="button" onclick="appendNewWordPageInEditor('${sec.key}')" class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">+ Жаңа бет қосу</button>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="cancelSectionEdit('${sec.key}')" class="px-3.5 py-1.5 rounded-lg bg-slate-600 hover:bg-slate-500 text-white font-bold cursor-pointer">Бас тарту</button>
+                                <button type="button" onclick="saveSectionEdit('${sec.key}')" class="px-4 py-1.5 rounded-lg bg-brand-gold hover:bg-amber-400 text-brand-tealDark font-extrabold shadow cursor-pointer">✓ Базаға сақтау</button>
+                            </div>
                         </div>
                     </div>
                 </div>
             `).join('');
         }
-
         function appendNewWordPageInEditor(secKey) {
             const container = document.getElementById(`editor-pages-container-${secKey}`);
             if (!container) return;
@@ -1750,6 +1792,7 @@
             });
             document.getElementById('document-modal').classList.remove('hidden');
             await renderSingleCleanSection(ev, defaultTab);
+            if (isAdminMode) toggleSectionEdit(defaultTab);
             lucide.createIcons();
         }
 
@@ -1767,6 +1810,7 @@
             if (currentEventId) {
                 const ev = eventsData.find(item => item.id === currentEventId);
                 if (ev) await renderSingleCleanSection(ev, tabName);
+                if (isAdminMode) toggleSectionEdit(tabName);
             }
         }
 
@@ -1809,32 +1853,155 @@
 
         // ==================== WORD ҚҰРАЛДАР ТАҚТАСЫ ====================
         function buildWordToolbarHTML(sectionKey) {
-            return `
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2 select-none">
-                    <div class="grid grid-cols-12 gap-1.5">
-                        <select onchange="execRichCmd('${sectionKey}', 'fontName', this.value)" class="col-span-7 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
-                            <option value="Times New Roman" selected>Times New Roman</option><option value="Arial">Arial</option><option value="Montserrat">Montserrat</option>
-                        </select>
-                        <select onchange="applyCustomFontSize('${sectionKey}', this.value)" class="col-span-5 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">
-                            <option value="">Өлшемі</option><option value="12pt">12 pt</option><option value="14pt" selected>14 pt</option><option value="16pt">16 pt</option><option value="18pt">18 pt</option><option value="22pt">22 pt</option>
-                        </select>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1">
-                        <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'bold')" class="w-7 h-7 rounded-lg bg-white hover:bg-brand-teal hover:text-white border border-slate-300 text-xs font-extrabold cursor-pointer">Ж</button>
-                        <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'italic')" class="w-7 h-7 rounded-lg bg-white hover:bg-brand-teal hover:text-white border border-slate-300 text-xs italic font-serif font-bold cursor-pointer">К</button>
-                        <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'underline')" class="w-7 h-7 rounded-lg bg-white hover:bg-brand-teal hover:text-white border border-slate-300 text-xs underline font-bold cursor-pointer">Ч</button>
-                        <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'justifyLeft')" class="w-7 h-7 rounded-lg bg-white hover:bg-brand-teal hover:text-white border border-slate-300 flex items-center justify-center cursor-pointer"><i data-lucide="align-left" class="w-3.5 h-3.5"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'justifyCenter')" class="w-7 h-7 rounded-lg bg-white hover:bg-brand-teal hover:text-white border border-slate-300 flex items-center justify-center cursor-pointer"><i data-lucide="align-center" class="w-3.5 h-3.5"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'justifyRight')" class="w-7 h-7 rounded-lg bg-white hover:bg-brand-teal hover:text-white border border-slate-300 flex items-center justify-center cursor-pointer"><i data-lucide="align-right" class="w-3.5 h-3.5"></i></button>
-                        <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'justifyFull')" class="w-7 h-7 rounded-lg bg-white hover:bg-brand-teal hover:text-white border border-slate-300 flex items-center justify-center cursor-pointer"><i data-lucide="align-justify" class="w-3.5 h-3.5"></i></button>
-                    </div>
-                    <div class="grid grid-cols-2 gap-1.5">
-                        <button type="button" onmousedown="event.preventDefault(); openInsertTableModal('${sectionKey}')" class="py-1.5 px-2 rounded-lg bg-brand-teal text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"><i data-lucide="table" class="w-3.5 h-3.5 text-brand-gold"></i> Кесте</button>
-                        <button type="button" onmousedown="event.preventDefault(); triggerRichImageUpload('${sectionKey}')" class="py-1.5 px-2 rounded-lg bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"><i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Сурет</button>
-                    </div>
-                </div>
-            `;
-        }
+    return `
+        <div class="word-ribbon-bar space-y-2 select-none">
+            <!-- 1-жол: Болдырмау, Қаріп, Өлшем, Негізгі стильдер -->
+            <div class="flex flex-wrap items-center gap-1.5 border-b border-slate-200 pb-2">
+                <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'undo')" title="Болдырмау (Ctrl+Z)" class="p-1.5 rounded bg-white hover:bg-slate-200 border border-slate-300 text-xs font-bold cursor-pointer">↩</button>
+                <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'redo')" title="Қайтару (Ctrl+Y)" class="p-1.5 rounded bg-white hover:bg-slate-200 border border-slate-300 text-xs font-bold cursor-pointer">↪</button>
+                
+                <select onchange="execRichCmd('${sectionKey}', 'fontName', this.value)" class="px-2 py-1 rounded border border-slate-300 bg-white text-xs font-semibold">
+                    <option value="Times New Roman" selected>Times New Roman</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Calibri">Calibri</option>
+                    <option value="Montserrat">Montserrat</option>
+                </select>
+
+                <select onchange="applyCustomFontSize('${sectionKey}', this.value)" class="px-2 py-1 rounded border border-slate-300 bg-white text-xs font-bold">
+                    <option value="10pt">10 pt</option>
+                    <option value="11pt">11 pt</option>
+                    <option value="12pt">12 pt</option>
+                    <option value="14pt" selected>14 pt</option>
+                    <option value="16pt">16 pt</option>
+                    <option value="18pt">18 pt</option>
+                    <option value="20pt">20 pt</option>
+                    <option value="24pt">24 pt</option>
+                </select>
+
+                <div class="h-5 w-[1px] bg-slate-300 mx-0.5"></div>
+
+                <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'bold')" title="Жуан (Ctrl+B)" class="w-7 h-7 rounded bg-white hover:bg-brand-teal hover:text-white border border-slate-300 text-xs font-extrabold cursor-pointer">Ж</button>
+                <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'italic')" title="Көлбеу (Ctrl+I)" class="w-7 h-7 rounded bg-white hover:bg-brand-teal hover:text-white border border-slate-300 text-xs italic font-serif font-bold cursor-pointer">К</button>
+                <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'underline')" title="Асты сызылған (Ctrl+U)" class="w-7 h-7 rounded bg-white hover:bg-brand-teal hover:text-white border border-slate-300 text-xs underline font-bold cursor-pointer">Ч</button>
+                <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'strikeThrough')" title="Сызылған" class="w-7 h-7 rounded bg-white hover:bg-brand-teal hover:text-white border border-slate-300 text-xs line-through cursor-pointer">S</button>
+
+                <label title="Мәтін түсі" class="flex items-center gap-1 px-1.5 py-1 rounded bg-white border border-slate-300 text-[11px] font-bold cursor-pointer">
+                    <span>A</span>
+                    <input type="color" value="#000000" onchange="execRichCmd('${sectionKey}', 'foreColor', this.value)" class="w-4 h-4 border-0 p-0 bg-transparent cursor-pointer">
+                </label>
+
+                <label title="Мәтінді бояу (Маркер)" class="flex items-center gap-1 px-1.5 py-1 rounded bg-white border border-slate-300 text-[11px] font-bold cursor-pointer">
+                    <span>🖍</span>
+                    <input type="color" value="#fef08a" onchange="execRichCmd('${sectionKey}', 'hiliteColor', this.value)" class="w-4 h-4 border-0 p-0 bg-transparent cursor-pointer">
+                </label>
+            </div>
+
+            <!-- 2-жол: Туралау, Тізімдер, Интервал, Кесте, Сурет, Дайын қалыптар -->
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'justifyLeft')" title="Солға туралау" class="p-1.5 rounded bg-white hover:bg-brand-teal hover:text-white border border-slate-300 cursor-pointer"><i data-lucide="align-left" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'justifyCenter')" title="Ортаға туралау" class="p-1.5 rounded bg-white hover:bg-brand-teal hover:text-white border border-slate-300 cursor-pointer"><i data-lucide="align-center" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'justifyRight')" title="Оңға туралау" class="p-1.5 rounded bg-white hover:bg-brand-teal hover:text-white border border-slate-300 cursor-pointer"><i data-lucide="align-right" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'justifyFull')" title="Ені бойынша туралау" class="p-1.5 rounded bg-white hover:bg-brand-teal hover:text-white border border-slate-300 cursor-pointer"><i data-lucide="align-justify" class="w-3.5 h-3.5"></i></button>
+
+                <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'insertUnorderedList')" title="Маркерленген тізім" class="p-1.5 rounded bg-white hover:bg-brand-teal hover:text-white border border-slate-300 cursor-pointer"><i data-lucide="list" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onmousedown="event.preventDefault(); execRichCmd('${sectionKey}', 'insertOrderedList')" title="Нөмірленген тізім" class="p-1.5 rounded bg-white hover:bg-brand-teal hover:text-white border border-slate-300 cursor-pointer"><i data-lucide="list-ordered" class="w-3.5 h-3.5"></i></button>
+
+                <select onchange="applyLineSpacing('${sectionKey}', this.value)" title="Жоларалық интервал" class="px-2 py-1 rounded border border-slate-300 bg-white text-[11px] font-bold">
+                    <option value="">Интервал</option>
+                    <option value="1.0">1.0</option>
+                    <option value="1.15">1.15</option>
+                    <option value="1.5" selected>1.5</option>
+                    <option value="2.0">2.0</option>
+                </select>
+
+                <select onchange="applyPageMargins('${sectionKey}', this.value)" title="Парақ жиектері" class="px-2 py-1 rounded border border-slate-300 bg-white text-[11px] font-bold">
+                    <option value="18mm 18mm 20mm 22mm" selected>Жиек: Қалыпты</option>
+                    <option value="20mm 15mm 20mm 30mm">Жиек: МЕМСТ (30мм)</option>
+                    <option value="12mm 12mm 12mm 12mm">Жиек: Тар</option>
+                </select>
+
+                <button type="button" onmousedown="event.preventDefault(); openInsertTableModal('${sectionKey}')" class="px-2.5 py-1 rounded bg-brand-teal text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer">
+                    <i data-lucide="table" class="w-3.5 h-3.5 text-brand-gold"></i> Кесте
+                </button>
+                <button type="button" onmousedown="event.preventDefault(); modifyActiveTable('${sectionKey}', 'addRow')" title="Кестеге жол қосу" class="px-2 py-1 rounded bg-white hover:bg-slate-200 border border-slate-300 text-[11px] font-bold cursor-pointer">+Жол</button>
+                <button type="button" onmousedown="event.preventDefault(); modifyActiveTable('${sectionKey}', 'addCol')" title="Кестеге баған қосу" class="px-2 py-1 rounded bg-white hover:bg-slate-200 border border-slate-300 text-[11px] font-bold cursor-pointer">+Баған</button>
+
+                <button type="button" onmousedown="event.preventDefault(); triggerRichImageUpload('${sectionKey}')" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer">
+                    <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Сурет
+                </button>
+
+                <button type="button" onmousedown="event.preventDefault(); insertOfficialStamp('${sectionKey}')" class="px-2.5 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[11px] font-extrabold cursor-pointer">
+                    «Бекітемін» грифі
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+// Жоларалық интервалды өзгерту
+function applyLineSpacing(sectionKey, spacing) {
+    if (!spacing) return;
+    const editor = getActiveTargetEditor(sectionKey);
+    if (!editor) return;
+    editor.style.lineHeight = spacing;
+}
+
+// Парақ жиектерін өзгерту
+function applyPageMargins(sectionKey, paddingCss) {
+    const container = document.getElementById(`editor-pages-container-${sectionKey}`);
+    if (!container) return;
+    container.querySelectorAll('.a4-word-sheet').forEach(sheet => {
+        sheet.style.padding = paddingCss;
+    });
+}
+
+// Кестеге жол немесе баған қосу
+function modifyActiveTable(sectionKey, action) {
+    const sel = window.getSelection();
+    if (!sel || !sel.anchorNode) return;
+    const cell = (sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode).closest('td, th');
+    if (!cell) { showToast("Алдымен кестенің ішіндегі бір ұяшықты басыңыз!"); return; }
+    const row = cell.parentElement;
+    const table = row.closest('table');
+    if (action === 'addRow') {
+        const newRow = row.cloneNode(true);
+        newRow.querySelectorAll('td, th').forEach(c => c.innerHTML = '<br>');
+        row.after(newRow);
+    } else if (action === 'addCol') {
+        table.querySelectorAll('tr').forEach(tr => {
+            const newCell = document.createElement(tr.firstElementChild.tagName);
+            newCell.style.cssText = 'border:1pt solid #000; padding:5pt;';
+            newCell.innerHTML = '<br>';
+            tr.appendChild(newCell);
+        });
+    }
+}
+
+// Ресми «Бекітемін» грифін кірістіру
+function insertOfficialStamp(sectionKey) {
+    const editor = getActiveTargetEditor(sectionKey);
+    if (!editor) return;
+    editor.focus();
+    const stampHtml = `
+        <div style="text-align:right; font-weight:bold; font-size:13pt; line-height:1.35; margin-bottom:14pt;">
+            «Бекітемін»<br>
+            «Жаңақұрылыс ауылдық клубы»<br>
+            коммуналдық мемлекеттік қазыналық кәсіпорын<br>
+            меңгерушісі __________ Н.Есетов<br>
+            «___» ____________ 2026 жыл
+        </div>
+        <p><br></p>
+    `;
+    document.execCommand('insertHTML', false, stampHtml);
+}
+
+// Tab пернесін басқанда Word-тағыдай қызыл жол (шегініс) жасау
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab' && e.target.classList && e.target.classList.contains('rich-editor-area')) {
+        e.preventDefault();
+        document.execCommand('insertHTML', false, '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;');
+    }
+});
 
         function initAllRichToolbars() {
             CLEAN_SECTIONS.forEach(sec => {
@@ -2011,17 +2178,7 @@
                     <div class="kazakh-pattern-bg absolute inset-0 opacity-20 group-hover:opacity-35 transition-opacity pointer-events-none"></div>
                     <div class="relative z-10 flex items-center justify-between gap-2">
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-cream text-brand-teal border border-brand-gold/50 text-xs font-extrabold"><i data-lucide="calendar" class="w-3.5 h-3.5 text-brand-gold"></i>${ev.date}</span>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-extrabold ${uploadedCount > 0 ? 'text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200' : 'text-slate-400'}">${uploadedCount > 0 ? `${uploadedCount}/7 құжат бар` : `№${ev.id}`}</span>
-                            <div class="admin-only flex items-center gap-1">
-                                <button type="button" onclick="event.stopPropagation(); openEditEventModal(${ev.id})" title="Шараны өзгерту" class="w-8 h-8 rounded-lg bg-white/95 text-brand-teal border border-brand-gold/60 hover:bg-brand-gold hover:text-brand-tealDark shadow flex items-center justify-center transition">
-                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                </button>
-                                <button type="button" onclick="event.stopPropagation(); deleteEvent(${ev.id})" title="Шараны өшіру" class="w-8 h-8 rounded-lg bg-white/95 text-rose-600 border border-rose-200 hover:bg-rose-600 hover:text-white shadow flex items-center justify-center transition">
-                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                </button>
-                            </div>
-                        </div>
+                        <span class="text-xs font-extrabold ${uploadedCount > 0 ? 'text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200' : 'text-slate-400'}">${uploadedCount > 0 ? `${uploadedCount}/7 құжат бар` : `№${ev.id}`}</span>
                     </div>
                     <div class="relative z-10 my-4 flex-1 flex flex-col items-center justify-center text-center px-2">
                         <div class="w-12 h-0.5 bg-brand-gold mb-3 rounded-full"></div>
@@ -2064,57 +2221,12 @@
 
         function openAddEventModal(qId = 1, monthName = null) {
             if (!ensureAdminAccess()) return;
-            editingEventId = null;
-            document.getElementById('event-modal-title').textContent = '2026 жылғы жоспарға жаңа шара қосу';
-            document.getElementById('event-modal-icon').setAttribute('data-lucide', 'calendar-plus');
-            document.getElementById('event-modal-submit').textContent = 'Сақтау';
-            document.getElementById('inp-title').value = '';
-            document.getElementById('inp-date').value = '';
             document.getElementById('inp-quarter').value = qId;
             updateMonthOptions();
             if (monthName) document.getElementById('inp-month').value = monthName;
             document.getElementById('add-event-modal').classList.remove('hidden');
-            lucide.createIcons();
-            setTimeout(() => document.getElementById('inp-title').focus(), 80);
         }
-        function closeAddEventModal() {
-            document.getElementById('add-event-modal').classList.add('hidden');
-            editingEventId = null;
-        }
-        function openEditEventModal(eventId) {
-            if (!ensureAdminAccess()) return;
-            const ev = eventsData.find(item => Number(item.id) === Number(eventId));
-            if (!ev) return;
-            editingEventId = ev.id;
-            document.getElementById('event-modal-title').textContent = 'Іс-шараны өзгерту';
-            document.getElementById('event-modal-icon').setAttribute('data-lucide', 'pencil');
-            document.getElementById('event-modal-submit').textContent = 'Өзгерістерді сақтау';
-            document.getElementById('inp-quarter').value = ev.quarter;
-            updateMonthOptions();
-            document.getElementById('inp-month').value = ev.month;
-            document.getElementById('inp-title').value = ev.title;
-            document.getElementById('inp-date').value = `${ev.date}, ${ev.time || '15:00'}`;
-            document.getElementById('add-event-modal').classList.remove('hidden');
-            lucide.createIcons();
-            setTimeout(() => document.getElementById('inp-title').focus(), 80);
-        }
-        async function deleteEvent(eventId) {
-            if (!ensureAdminAccess()) return;
-            const ev = eventsData.find(item => Number(item.id) === Number(eventId));
-            if (!ev) return;
-            if (!confirm(`«${ev.title}» іс-шарасын тізімнен және ортақ базадан өшіруге сенімдісіз бе?`)) return;
-            if (ev._supaRowId) {
-                const { error } = await sb.from('documents').delete().eq('id', ev._supaRowId);
-                if (error) { showToast("Өшіру қатесі: " + error.message); return; }
-            }
-            eventsData = eventsData.filter(item => Number(item.id) !== Number(eventId));
-            if (String(currentEventId) === String(eventId)) closeDocumentModal();
-            const searchVal = document.getElementById('global-search')?.value.trim().toLowerCase();
-            if (searchVal) renderSearchResults(searchVal);
-            else renderQuarterMonths(activeQuarter);
-            renderQuartersSelector();
-            showToast("Іс-шара өшірілді!");
-        }
+        function closeAddEventModal() { document.getElementById('add-event-modal').classList.add('hidden'); }
         function updateMonthOptions() {
             const qId = parseInt(document.getElementById('inp-quarter').value, 10);
             const qObj = QUARTERS_META.find(q => q.id === qId);
@@ -2128,22 +2240,6 @@
             const title = document.getElementById('inp-title').value.trim();
             const dateRaw = document.getElementById('inp-date').value.trim();
             const parts = dateRaw.split(',');
-            if (editingEventId) {
-                const ev = eventsData.find(item => Number(item.id) === Number(editingEventId));
-                if (!ev) return;
-                ev.quarter = qId;
-                ev.month = month;
-                ev.title = title;
-                ev.originalTitle = title;
-                ev.date = parts[0].trim();
-                ev.time = (parts[1] || '15:00').trim();
-                const saved = await saveEventToSupabase(ev);
-                if (!saved) return;
-                closeAddEventModal();
-                selectQuarter(qId);
-                showToast("Іс-шара өзгертілді!");
-                return;
-            }
             const newId = eventsData.length > 0 ? Math.max(...eventsData.map(x => x.id)) + 1 : 1;
             const newEv = { id: newId, quarter: qId, month, title, originalTitle: title, date: parts[0].trim(), time: (parts[1] || '15:00').trim() };
             const saved = await saveEventToSupabase(newEv);
@@ -2842,7 +2938,115 @@
             });
 
             await syncAllFromSupabase(false);
+// ==================== СУРЕТТІ CTRL+V (ВСТАВИТЬ) ЖӘНЕ СҮЙРЕП ӘКЕЛУ ====================
+  // ==================== СУРЕТТІ ОҢТАЙЛАНДЫРЫП БҰЛТҚА ЖӘНЕ ПАРАҚҚА ҚОСУ ====================
+        function compressImageFile(file, maxWidth = 950, quality = 0.82) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = () => {
+                    URL.revokeObjectURL(url);
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxWidth) {
+                        h = Math.round((h * maxWidth) / w);
+                        w = maxWidth;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    canvas.toBlob((blob) => {
+                        if (blob) {
+                            const compressedFile = new File([blob], `img_${Date.now()}.jpg`, { type: 'image/jpeg' });
+                            resolve({ file: compressedFile, dataUrl: canvas.toDataURL('image/jpeg', quality) });
+                        } else {
+                            resolve(null);
+                        }
+                    }, 'image/jpeg', quality);
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+                img.src = url;
+            });
+        }
+
+        async function insertImageBlobIntoEditor(editor, rawFile) {
+            if (!editor || !rawFile) return;
+            showToast("Сурет дайындалуда...");
+
+            // 1. Сурет көлемін базаға оңай сақталуы үшін оңтайландыру
+            const compressed = await compressImageFile(rawFile, 950, 0.82);
+            const fileToUpload = compressed ? compressed.file : rawFile;
+            let finalImgSrc = compressed ? compressed.dataUrl : null;
+
+            // 2. Supabase Storage бұлтына жүктеу (базаға салмақ түспеу үшін)
+            if (typeof uploadFileToStorage === 'function' && sb) {
+                const uploaded = await uploadFileToStorage(fileToUpload, 'editor_images', 'jpg');
+                if (uploaded && uploaded.publicUrl) {
+                    finalImgSrc = uploaded.publicUrl;
+                }
+            }
+
+            if (!finalImgSrc) {
+                const reader = new FileReader();
+                finalImgSrc = await new Promise((res) => {
+                    reader.onload = (e) => res(e.target.result);
+                    reader.readAsDataURL(fileToUpload);
+                });
+            }
+
+            // 3. Параққа орналастыру
+            editor.focus();
+            const box = createResizableImageWrapper(finalImgSrc, 320);
+            box.classList.add('selected');
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0) {
+                const range = sel.getRangeAt(0);
+                if (editor.contains(range.commonAncestorContainer)) {
+                    range.deleteContents();
+                    range.insertNode(box);
+                    range.collapse(false);
+                    showToast("Сурет қосылды! Енді «Базаға сақтау» батырмасын басыңыз.");
+                    return;
+                }
+            }
+            editor.appendChild(box);
+            showToast("Сурет қосылды! Енді «Базаға сақтау» батырмасын басыңыз.");
+        }
+
+        // Ctrl + V (Вставить) арқылы сурет қою
+        document.addEventListener('paste', (e) => {
+            const editor = e.target.closest('.rich-editor-area');
+            if (!editor) return;
+            const items = (e.clipboardData || window.clipboardData)?.items;
+            if (!items) return;
+            for (const item of items) {
+                if (item.type && item.type.startsWith('image/')) {
+                    e.preventDefault();
+                    const file = item.getAsFile();
+                    insertImageBlobIntoEditor(editor, file);
+                    return;
+                }
+            }
         });
+
+        // Компьютерден суретті тінтуірмен сүйреп әкеліп тастау (Drag & Drop)
+        document.addEventListener('dragover', (e) => {
+            if (e.target.closest('.rich-editor-area')) e.preventDefault();
+        });
+        document.addEventListener('drop', (e) => {
+            const editor = e.target.closest('.rich-editor-area');
+            if (!editor) return;
+            const files = e.dataTransfer?.files;
+            if (files && files.length > 0 && files[0].type.startsWith('image/')) {
+                e.preventDefault();
+                insertImageBlobIntoEditor(editor, files[0]);
+            }
+        });
+    });
     </script>
 </body>
 </html>
